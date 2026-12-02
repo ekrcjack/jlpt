@@ -38,6 +38,7 @@ button.f.active{background:#fff;color:#667eea}
 .spkall:hover{background:#f0f2ff}
 .spkall.playing{background:#667eea;border-color:#667eea;color:#fff}
 @keyframes p{50%{transform:scale(1.15)}}
+.exkana{font-size:13px;color:#777;margin-bottom:4px;line-height:1.5}
 .exrm{font-size:12px;color:#667eea;font-style:italic;margin-bottom:4px;line-height:1.5}
 .exzh{font-size:13px;color:#555;margin-bottom:8px}
 .gram{background:#fff8e7;border-left:3px solid #ffa726;border-radius:5px;padding:10px;font-size:12.5px;line-height:1.8;color:#4a4a4a}
@@ -197,180 +198,270 @@ const W=[
 {n:1,jp:'でも',rm:'demo',en:'但是／可是',cat:'contrast',
  core:'<b>接續詞</b>，放在<b>後句句首</b>，前面要斷句（。）。語體中性，會話與書面皆可。<br><span class="pat">A。＋でも、＋B。</span><br>與「けど」的差別：<b>でも</b>開新句子，<b>けど</b>黏在前句尾巴。',
  ex:[
-  {jp:'今日は雨です。<span class="hl">でも</span>、学校に行きます。',rm:'Kyō wa ame desu. Demo, gakkō ni ikimasu.',zh:'今天下雨。但是我還是要去學校。',
-   g:'前句<code>雨です</code>（名詞＋です）與後句<code>行きます</code>（動詞ます形）語氣相反，用でも連接。でも後面通常加逗號。',},
-  {jp:'あの映画は長いです。<span class="hl">でも</span>、とても面白いです。',rm:'Ano eiga wa nagai desu. Demo, totemo omoshiroi desu.',zh:'那部電影很長。但是非常有趣。',
+  {jp:'今日は雨です。<span class="hl">でも</span>、学校に行きます。',kana:'きょうはあめです。でも、がっこうにいきます。',rm:'Kyō wa ame desu. Demo, gakkō ni ikimasu.',zh:'今天下雨。但是我還是要去學校。',
+   g:'前句<code>雨です</code>（名詞＋です）與後句<code>行きます</code>（動詞ます形）語氣相反，用でも連接。でも後面通常加逗號。'},
+  {jp:'あの映画は長いです。<span class="hl">でも</span>、とても面白いです。',kana:'あのえいがはながいです。でも、とてもおもしろいです。',rm:'Ano eiga wa nagai desu. Demo, totemo omoshiroi desu.',zh:'那部電影很長。但是非常有趣。',
    g:'い形容詞句（<code>長いです</code>／<code>面白いです</code>）也能用でも連接。<code>とても</code>是程度副詞，修飾後面的形容詞。'},
-  {jp:'私は肉が好きです。<span class="hl">でも</span>、魚は苦手です。',rm:'Watashi wa niku ga suki desu. Demo, sakana wa nigate desu.',zh:'我喜歡肉。但是不太敢吃魚。',
-   g:'<code>〜が苦手です</code>＝不擅長／不敢吃，對象用<b>が</b>。兩句都用<b>は</b>形成對比（肉／魚），でも讓這個對比更清楚。'}
+  {jp:'私は肉が好きです。<span class="hl">でも</span>、魚は苦手です。',kana:'わたしはにくがすきです。でも、さかなはにがてです。',rm:'Watashi wa niku ga suki desu. Demo, sakana wa nigate desu.',zh:'我喜歡肉。但是不太敢吃魚。',
+   g:'<code>〜が苦手です</code>＝不擅長／不敢吃，對象用<b>が</b>。兩句都用<b>は</b>形成對比（肉／魚），でも讓這個對比更清楚。'},
+  {jp:'このかばんは高いです。<span class="hl">でも</span>、とても丈夫です。',kana:'このかばんはたかいです。でも、とてもじょうぶです。',rm:'Kono kaban wa takai desu. Demo, totemo jōbu desu.',zh:'這個包包很貴。但是非常耐用。',
+   g:'<code>丈夫</code>是な形容詞，接です成為<code>丈夫です</code>。前句說缺點、後句說優點，でも把評價轉向正面。'},
+  {jp:'日本語は難しいです。<span class="hl">でも</span>、毎日勉強しています。',kana:'にほんごはむずかしいです。でも、まいにちべんきょうしています。',rm:'Nihongo wa muzukashii desu. Demo, mainichi benkyō shite imasu.',zh:'日文很難。但是我每天都在讀。',
+   g:'<code>〜ています</code>在這裡表<b>習慣</b>（每天反覆的動作），常與<code>毎日</code>搭配。'},
+  {jp:'昨日は早く寝ました。<span class="hl">でも</span>、まだ眠いです。',kana:'きのうははやくねました。でも、まだねむいです。',rm:'Kinō wa hayaku nemashita. Demo, mada nemui desu.',zh:'昨天很早睡。但是還是很睏。',
+   g:'<code>早く</code>是い形容詞<code>早い</code>的副詞形（去い＋く），修飾動詞<code>寝ました</code>。<code>まだ</code>＝還、仍然。'}
  ],
  warn:'「でも」還有另一個完全不同的用法：接在疑問詞後表「無論…都」，如<code>誰でも（誰都）</code>、<code>いつでも（隨時）</code>、<code>何でも（什麼都）</code>。看到でも要先判斷是「接續詞」還是「助詞」。'},
 
 {n:2,jp:'けど',rm:'kedo',en:'雖然…但是',cat:'contrast',
  core:'<b>接續助詞</b>，接在<b>前句句尾</b>，把兩句併成一句。口語色彩重。<br><span class="pat">普通形／です・ます形＋けど、＋B。</span><br>丁寧度排序：<b>けれども ＞ けれど ＞ けど</b>（正式書面用「が」）。',
  ex:[
-  {jp:'私は日本語が好きです<span class="hl">けど</span>、難しいです。',rm:'Watashi wa nihongo ga suki desu kedo, muzukashii desu.',zh:'我雖然喜歡日文，但是很難。',
+  {jp:'私は日本語が好きです<span class="hl">けど</span>、難しいです。',kana:'わたしはにほんごがすきですけど、むずかしいです。',rm:'Watashi wa nihongo ga suki desu kedo, muzukashii desu.',zh:'我雖然喜歡日文，但是很難。',
    g:'けど直接接在<code>好きです</code>後面，<b>不斷句</b>——這是與でも最大的不同。<code>〜が好きです</code>的對象用助詞<b>が</b>不用を。'},
-  {jp:'仕事は忙しい<span class="hl">けど</span>、やりがいがあります。',rm:'Shigoto wa isogashii kedo, yarigai ga arimasu.',zh:'工作雖然忙，但很有成就感。',
+  {jp:'仕事は忙しい<span class="hl">けど</span>、やりがいがあります。',kana:'しごとはいそがしいけど、やりがいがあります。',rm:'Shigoto wa isogashii kedo, yarigai ga arimasu.',zh:'工作雖然忙，但很有成就感。',
    g:'い形容詞可直接＋けど（<code>忙しい＋けど</code>，不用加です）。名詞・な形容詞則要加<b>だ</b>：<code>学生だけど</code>、<code>便利だけど</code>。'},
-  {jp:'彼は学生<span class="hl">だけど</span>、会社を作りました。',rm:'Kare wa gakusei da kedo, kaisha o tsukurimashita.',zh:'他雖然是學生，但開了公司。',
-   g:'名詞接けど<b>要先加だ</b>：<code>学生＋だ＋けど</code>。な形容詞同理（<code>元気だけど</code>）。丁寧體則說<code>学生ですけど</code>。'}
+  {jp:'彼は学生<span class="hl">だけど</span>、会社を作りました。',kana:'かれはがくせいだけど、かいしゃをつくりました。',rm:'Kare wa gakusei da kedo, kaisha o tsukurimashita.',zh:'他雖然是學生，但開了公司。',
+   g:'名詞接けど<b>要先加だ</b>：<code>学生＋だ＋けど</code>。な形容詞同理（<code>元気だけど</code>）。丁寧體則說<code>学生ですけど</code>。'},
+  {jp:'この店は安い<span class="hl">けど</span>、おいしいです。',kana:'このみせはやすいけど、おいしいです。',rm:'Kono mise wa yasui kedo, oishii desu.',zh:'這家店雖然便宜，但很好吃。',
+   g:'<code>安い＋けど</code>：い形容詞直接接けど。前句用普通形、句尾用です，是會話中很自然的混用。'},
+  {jp:'すみません<span class="hl">けど</span>、もう一度言ってください。',kana:'すみませんけど、もういちどいってください。',rm:'Sumimasen kedo, mō ichido itte kudasai.',zh:'不好意思，請再說一次。',
+   g:'這裡的けど不是逆接，而是<b>開場白（前置き）</b>，用來緩和語氣再提出請求。<code>もう一度</code>＝再一次。'},
+  {jp:'行きたい<span class="hl">けど</span>、時間がありません。',kana:'いきたいけど、じかんがありません。',rm:'Ikitai kedo, jikan ga arimasen.',zh:'雖然想去，但是沒有時間。',
+   g:'<code>〜たい</code>的活用和い形容詞相同，所以可直接接けど（<code>行きたい＋けど</code>）。<code>〜がありません</code>＝沒有…。'}
  ],
  warn:'對長輩、上司、正式報告避免用「けど」，改用<code>〜ですが</code>或<code>〜けれども</code>。'},
 
 {n:3,jp:'だから',rm:'dakara',en:'所以／因此',cat:'cause',
  core:'<b>接續詞</b>，<b>前句＝原因，後句＝結果</b>（順序與「〜から」相同但斷句）。<br><span class="pat">［原因］。＋だから、＋［結果］。</span><br>丁寧體用<b>ですから</b>；書面正式用<b>したがって・そのため</b>。',
  ex:[
-  {jp:'昨日は寝ていません。<span class="hl">だから</span>、今日は疲れています。',rm:'Kinō wa nete imasen. Dakara, kyō wa tsukarete imasu.',zh:'昨天沒睡。所以今天很累。',
+  {jp:'昨日は寝ていません。<span class="hl">だから</span>、今日は疲れています。',kana:'きのうはねていません。だから、きょうはつかれています。',rm:'Kinō wa nete imasen. Dakara, kyō wa tsukarete imasu.',zh:'昨天沒睡。所以今天很累。',
    g:'兩句都用<code>〜ています</code>（狀態持續）。<code>寝ていません</code>＝ています的否定，表「一直沒睡的狀態」。'},
-  {jp:'明日試験があります。<span class="hl">だから</span>、勉強しなければなりません。',rm:'Ashita shiken ga arimasu. Dakara, benkyō shinakereba narimasen.',zh:'明天有考試。所以我必須讀書。',
+  {jp:'明日試験があります。<span class="hl">だから</span>、勉強しなければなりません。',kana:'あしたしけんがあります。だから、べんきょうしなければなりません。',rm:'Ashita shiken ga arimasu. Dakara, benkyō shinakereba narimasen.',zh:'明天有考試。所以我必須讀書。',
    g:'<code>〜なければなりません</code>＝「必須…」（N4義務句型）。動詞ない形去い＋<code>ければなりません</code>：勉強しない → 勉強しなければなりません。'},
-  {jp:'ここは駅から近いです。<span class="hl">だから</span>、家賃が高いです。',rm:'Koko wa eki kara chikai desu. Dakara, yachin ga takai desu.',zh:'這裡離車站近。所以房租很貴。',
-   g:'<code>〜から近い</code>＝離…近，起點用<b>から</b>。前句客觀原因、後句必然結果，是だから最典型的形狀。'}
+  {jp:'ここは駅から近いです。<span class="hl">だから</span>、家賃が高いです。',kana:'ここはえきからちかいです。だから、やちんがたかいです。',rm:'Koko wa eki kara chikai desu. Dakara, yachin ga takai desu.',zh:'這裡離車站近。所以房租很貴。',
+   g:'<code>〜から近い</code>＝離…近，起點用<b>から</b>。前句客觀原因、後句必然結果，是だから最典型的形狀。'},
+  {jp:'今日は日曜日です。<span class="hl">だから</span>、銀行は休みです。',kana:'きょうはにちようびです。だから、ぎんこうはやすみです。',rm:'Kyō wa nichiyōbi desu. Dakara, ginkō wa yasumi desu.',zh:'今天是星期日。所以銀行休息。',
+   g:'兩句都是<b>名詞＋です</b>的名詞句。<code>休み</code>是名詞（休息、公休），<code>休みです</code>＝沒開。'},
+  {jp:'お金がありません。<span class="hl">だから</span>、何も買いません。',kana:'おかねがありません。だから、なにもかいません。',rm:'Okane ga arimasen. Dakara, nani mo kaimasen.',zh:'我沒有錢。所以什麼都不買。',
+   g:'<code>何も＋否定</code>＝什麼都不…（全面否定）。疑問詞＋<b>も</b>後面一定接否定形。'},
+  {jp:'外は寒いです。<span class="hl">だから</span>、コートを着てください。',kana:'そとはさむいです。だから、コートをきてください。',rm:'Soto wa samui desu. Dakara, kōto o kite kudasai.',zh:'外面很冷。所以請穿上外套。',
+   g:'だから的後句可以是<b>請求</b>（<code>〜てください</code>）。<code>着ます</code>→て形<code>着て</code>（二類動詞去ます＋て）。'}
  ],
  warn:'「だから」帶有強調自己主張的語感，用在反駁對方時（<code>だから言ったでしょう</code>＝我就說吧）會顯得不耐煩。對上司說明理由請用<b>ですから</b>。'},
 
 {n:4,jp:'だって',rm:'datte',en:'因為啊…（辯解）',cat:'cause',
  core:'<b>口語接續詞</b>，放句首，用來<b>替自己辯解或反駁</b>，語氣像撒嬌／不服氣。<br><span class="pat">（對方的話）→ だって、＋［理由］＋もん／から。</span>',
  ex:[
-  {jp:'私は日本に行きたいです。<span class="hl">だって</span>、友達がいますから。',rm:'Watashi wa Nihon ni ikitai desu. Datte, tomodachi ga imasu kara.',zh:'我想去日本。因為（我）有朋友在那裡啊。',
+  {jp:'私は日本に行きたいです。<span class="hl">だって</span>、友達がいますから。',kana:'わたしはにほんにいきたいです。だって、ともだちがいますから。',rm:'Watashi wa Nihon ni ikitai desu. Datte, tomodachi ga imasu kara.',zh:'我想去日本。因為（我）有朋友在那裡啊。',
    g:'<code>〜たいです</code>＝想做…（ます形去ます＋たい）。だって常與句尾的<code>から</code>／<code>もん</code>搭配，加強「這是理由啊」的語氣。'},
-  {jp:'どうして食べないの。<span class="hl">だって</span>、お腹がいっぱいなんだもん。',rm:'Dōshite tabenai no. Datte, onaka ga ippai nan da mon.',zh:'為什麼不吃？因為我肚子很飽啊。',
+  {jp:'どうして食べないの。<span class="hl">だって</span>、お腹がいっぱいなんだもん。',kana:'どうしてたべないの。だって、おなかがいっぱいなんだもん。',rm:'Dōshite tabenai no. Datte, onaka ga ippai nan da mon.',zh:'為什麼不吃？因為我肚子很飽啊。',
    g:'<code>〜もん</code>（＝もの）是撒嬌式的理由句尾，與だって成對出現。<code>お腹がいっぱい</code>＝吃飽了。'},
-  {jp:'早く寝なさい。<span class="hl">だって</span>、まだ宿題が終わらないから。',rm:'Hayaku nenasai. Datte, mada shukudai ga owaranai kara.',zh:'快去睡。因為作業還沒寫完啊。',
-   g:'<code>〜なさい</code>＝溫和的命令。<code>まだ〜ない</code>＝還沒…。句尾的<code>から</code>與だって呼應，說明辯解的理由。'}
+  {jp:'早く寝なさい。<span class="hl">だって</span>、まだ宿題が終わらないから。',kana:'はやくねなさい。だって、まだしゅくだいがおわらないから。',rm:'Hayaku nenasai. Datte, mada shukudai ga owaranai kara.',zh:'快去睡。因為作業還沒寫完啊。',
+   g:'<code>〜なさい</code>＝溫和的命令。<code>まだ〜ない</code>＝還沒…。句尾的<code>から</code>與だって呼應，說明辯解的理由。'},
+  {jp:'今日は出かけません。<span class="hl">だって</span>、外は寒いですから。',kana:'きょうはでかけません。だって、そとはさむいですから。',rm:'Kyō wa dekakemasen. Datte, soto wa samui desu kara.',zh:'今天不出門。因為外面很冷嘛。',
+   g:'句尾的<code>から</code>表理由，與だって呼應。<code>出かけません</code>是<code>出かけます</code>的否定。'},
+  {jp:'また買ったの。<span class="hl">だって</span>、安かったんだもん。',kana:'またかったの。だって、やすかったんだもん。',rm:'Mata katta no. Datte, yasukatta n da mon.',zh:'又買了？因為很便宜嘛。',
+   g:'<code>安かった</code>＝い形容詞過去式。<code>〜んだもん</code>＝說明理由＋撒嬌語氣，是だって最口語的搭配。'},
+  {jp:'どうして遅れたの。<span class="hl">だって</span>、バスが来なかったから。',kana:'どうしておくれたの。だって、バスがこなかったから。',rm:'Dōshite okureta no. Datte, basu ga konakatta kara.',zh:'為什麼遲到？因為公車沒來啊。',
+   g:'<code>来なかった</code>＝来る的ない形過去式（来ない→来なかった）。句尾<code>の</code>是口語的疑問。'}
  ],
  warn:'非常口語且略帶孩子氣，<b>絕對不要對上司、客戶使用</b>。正式場合用<code>なぜなら〜からです</code>。另外「だって」也有「即使…也」「聽說」的用法，需看語境。'},
 
 {n:5,jp:'それで',rm:'sorede',en:'於是／然後（結果）',cat:'sequence',
  core:'<b>接續詞</b>。前句是<b>狀況／原因</b>，後句是<b>自然發生的結果或後續</b>，用於敘述事情經過。<br><span class="pat">［狀況］。＋それで、＋［結果］。</span>',
  ex:[
-  {jp:'朝ご飯を食べました。<span class="hl">それで</span>、学校に行きました。',rm:'Asagohan o tabemashita. Sorede, gakkō ni ikimashita.',zh:'我吃了早餐。然後就去學校了。',
+  {jp:'朝ご飯を食べました。<span class="hl">それで</span>、学校に行きました。',kana:'あさごはんをたべました。それで、がっこうにいきました。',rm:'Asagohan o tabemashita. Sorede, gakkō ni ikimashita.',zh:'我吃了早餐。然後就去學校了。',
    g:'兩句都用<b>ました形</b>（過去式），描述時間先後。移動動詞<code>行きます</code>的目的地用助詞<b>に</b>。'},
-  {jp:'電車が止まりました。<span class="hl">それで</span>、会社に遅れました。',rm:'Densha ga tomarimashita. Sorede, kaisha ni okuremashita.',zh:'電車停駛了。於是上班遲到了。',
+  {jp:'電車が止まりました。<span class="hl">それで</span>、会社に遅れました。',kana:'でんしゃがとまりました。それで、かいしゃにおくれました。',rm:'Densha ga tomarimashita. Sorede, kaisha ni okuremashita.',zh:'電車停駛了。於是上班遲到了。',
    g:'<code>〜に遅れます</code>＝遲到、趕不上，對象用<b>に</b>。前句是自己無法控制的狀況，後句是自然的結果，這正是それで的核心。'},
-  {jp:'道が分かりませんでした。<span class="hl">それで</span>、駅員に聞きました。',rm:'Michi ga wakarimasen deshita. Sorede, ekiin ni kikimashita.',zh:'我不知道路。於是就問了站務員。',
-   g:'<code>〜が分かります</code>的對象用<b>が</b>；<code>〜に聞きます</code>的詢問對象用<b>に</b>。兩句都是過去式，敘述事情經過。'}
+  {jp:'道が分かりませんでした。<span class="hl">それで</span>、駅員に聞きました。',kana:'みちがわかりませんでした。それで、えきいんにききました。',rm:'Michi ga wakarimasen deshita. Sorede, ekiin ni kikimashita.',zh:'我不知道路。於是就問了站務員。',
+   g:'<code>〜が分かります</code>的對象用<b>が</b>；<code>〜に聞きます</code>的詢問對象用<b>に</b>。兩句都是過去式，敘述事情經過。'},
+  {jp:'熱がありました。<span class="hl">それで</span>、学校を休みました。',kana:'ねつがありました。それで、がっこうをやすみました。',rm:'Netsu ga arimashita. Sorede, gakkō o yasumimashita.',zh:'我發燒了。所以向學校請了假。',
+   g:'<code>〜を休みます</code>＝請假不去…，對象用<b>を</b>。<code>熱があります</code>＝發燒。'},
+  {jp:'財布を忘れました。<span class="hl">それで</span>、友達にお金を借りました。',kana:'さいふをわすれました。それで、ともだちにおかねをかりました。',rm:'Saifu o wasuremashita. Sorede, tomodachi ni okane o karimashita.',zh:'我忘了帶錢包。於是向朋友借了錢。',
+   g:'<code>〜に〜を借ります</code>＝向某人借某物，借的對象用<b>に</b>。'},
+  {jp:'雨が降りました。<span class="hl">それで</span>、試合は中止になりました。',kana:'あめがふりました。それで、しあいはちゅうしになりました。',rm:'Ame ga furimashita. Sorede, shiai wa chūshi ni narimashita.',zh:'下雨了。於是比賽取消了。',
+   g:'<code>名詞＋になります</code>＝變成…。<code>中止になりました</code>＝（結果）取消了，表示非個人意志的變化。'}
  ],
  warn:'後句<b>不能</b>是命令、請求、意志（×<code>それで、行きなさい</code>）。要接請求時改用<b>ですから</b>。「だから」重「我的判斷」，「それで」重「客觀經過」。'},
 
 {n:6,jp:'そして',rm:'soshite',en:'而且／然後',cat:'sequence',
  core:'<b>接續詞</b>，<b>單純累加或時間先後</b>，沒有因果關係。書面語色彩較強。<br><span class="pat">A。＋そして、＋B。</span>',
  ex:[
-  {jp:'公園に行きました。<span class="hl">そして</span>、友達に会いました。',rm:'Kōen ni ikimashita. Soshite, tomodachi ni aimashita.',zh:'我去了公園。然後見到了朋友。',
+  {jp:'公園に行きました。<span class="hl">そして</span>、友達に会いました。',kana:'こうえんにいきました。そして、ともだちにあいました。',rm:'Kōen ni ikimashita. Soshite, tomodachi ni aimashita.',zh:'我去了公園。然後見到了朋友。',
    g:'<code>〜に会います</code>＝見到某人，對象用助詞<b>に</b>（不是を）。そして只是把兩個動作依序排列。'},
-  {jp:'朝起きて、顔を洗いました。<span class="hl">そして</span>、朝ご飯を食べました。',rm:'Asa okite, kao o araimashita. Soshite, asagohan o tabemashita.',zh:'早上起床洗了臉。然後吃了早餐。',
+  {jp:'朝起きて、顔を洗いました。<span class="hl">そして</span>、朝ご飯を食べました。',kana:'あさおきて、かおをあらいました。そして、あさごはんをたべました。',rm:'Asa okite, kao o araimashita. Soshite, asagohan o tabemashita.',zh:'早上起床洗了臉。然後吃了早餐。',
    g:'句中的<code>起きて</code>是<b>て形</b>（同一句內連接），そして用於<b>句與句之間</b>——兩種連接方式可以並用。'},
-  {jp:'この部屋は広いです。<span class="hl">そして</span>、とても静かです。',rm:'Kono heya wa hiroi desu. Soshite, totemo shizuka desu.',zh:'這個房間很寬敞。而且非常安靜。',
-   g:'そして也能<b>累加性質</b>（い形容詞＋な形容詞）。<code>静か</code>是な形容詞，修飾名詞時要加な（<code>静かな部屋</code>）。'}
+  {jp:'この部屋は広いです。<span class="hl">そして</span>、とても静かです。',kana:'このへやはひろいです。そして、とてもしずかです。',rm:'Kono heya wa hiroi desu. Soshite, totemo shizuka desu.',zh:'這個房間很寬敞。而且非常安靜。',
+   g:'そして也能<b>累加性質</b>（い形容詞＋な形容詞）。<code>静か</code>是な形容詞，修飾名詞時要加な（<code>静かな部屋</code>）。'},
+  {jp:'彼女は優しいです。<span class="hl">そして</span>、頭もいいです。',kana:'かのじょはやさしいです。そして、あたまもいいです。',rm:'Kanojo wa yasashii desu. Soshite, atama mo ii desu.',zh:'她很溫柔。而且頭腦也很好。',
+   g:'<code>頭がいい</code>＝聰明。累加優點時把<b>が</b>換成<b>も</b>（也），與そして搭配更自然。'},
+  {jp:'図書館で本を借りました。<span class="hl">そして</span>、家で読みました。',kana:'としょかんでほんをかりました。そして、いえでよみました。',rm:'Toshokan de hon o karimashita. Soshite, ie de yomimashita.',zh:'在圖書館借了書。然後在家讀了。',
+   g:'動作發生的場所用助詞<b>で</b>（<code>図書館で</code>／<code>家で</code>）。兩句依時間順序排列。'},
+  {jp:'夏は暑いです。<span class="hl">そして</span>、雨も多いです。',kana:'なつはあついです。そして、あめもおおいです。',rm:'Natsu wa atsui desu. Soshite, ame mo ōi desu.',zh:'夏天很熱。而且雨也很多。',
+   g:'<code>〜が多いです</code>＝…很多。這裡用<b>も</b>追加同一主題（夏天）的另一個特徵。'}
  ],
  warn:'比較：<b>そして</b>＝單純加上（A，然後B）／<b>それで</b>＝因為A所以接著B／<b>それから</b>＝強調時間順序（接下來）。'},
 
 {n:7,jp:'あと',rm:'ato',en:'還有（追加）',cat:'sequence',
  core:'<b>極口語的追加用法</b>，想到補充事項時放句首。<br><span class="pat">A。＋あと、＋B。</span>',
  ex:[
-  {jp:'コーヒーをください。<span class="hl">あと</span>、ケーキもください。',rm:'Kōhī o kudasai. Ato, kēki mo kudasai.',zh:'請給我咖啡。還有，也請給我蛋糕。',
+  {jp:'コーヒーをください。<span class="hl">あと</span>、ケーキもください。',kana:'コーヒーをください。あと、ケーキもください。',rm:'Kōhī o kudasai. Ato, kēki mo kudasai.',zh:'請給我咖啡。還有，也請給我蛋糕。',
    g:'<code>〜をください</code>＝請給我…。第二句用助詞<b>も</b>（也）取代を，表示追加同類項目——<b>も會替換掉が／を</b>，這是N5重點。'},
-  {jp:'牛乳を買ってきて。<span class="hl">あと</span>、パンもお願い。',rm:'Gyūnyū o katte kite. Ato, pan mo onegai.',zh:'幫我買牛奶回來。還有，也麻煩買麵包。',
+  {jp:'牛乳を買ってきて。<span class="hl">あと</span>、パンもお願い。',kana:'ぎゅうにゅうをかってきて。あと、パンもおねがい。',rm:'Gyūnyū o katte kite. Ato, pan mo onegai.',zh:'幫我買牛奶回來。還有，也麻煩買麵包。',
    g:'<code>〜てきて</code>＝去做…再回來（て形＋くる）。<code>お願い</code>是<code>お願いします</code>的省略，口語中很常見。'},
-  {jp:'土曜日は空いています。<span class="hl">あと</span>、日曜日の午前も大丈夫です。',rm:'Doyōbi wa aite imasu. Ato, nichiyōbi no gozen mo daijōbu desu.',zh:'星期六有空。還有，星期日上午也可以。',
-   g:'<code>空いています</code>＝有空（自動詞＋ています表狀態）。追加時間時常用あと，並搭配<b>も</b>。'}
+  {jp:'土曜日は空いています。<span class="hl">あと</span>、日曜日の午前も大丈夫です。',kana:'どようびはあいています。あと、にちようびのごぜんもだいじょうぶです。',rm:'Doyōbi wa aite imasu. Ato, nichiyōbi no gozen mo daijōbu desu.',zh:'星期六有空。還有，星期日上午也可以。',
+   g:'<code>空いています</code>＝有空（自動詞＋ています表狀態）。追加時間時常用あと，並搭配<b>も</b>。'},
+  {jp:'宿題をしました。<span class="hl">あと</span>、部屋も掃除しました。',kana:'しゅくだいをしました。あと、へやもそうじしました。',rm:'Shukudai o shimashita. Ato, heya mo sōji shimashita.',zh:'我寫了作業。還有，也打掃了房間。',
+   g:'<code>部屋も</code>的<b>も</b>取代了を。あと用來補充「另外還做了一件事」。'},
+  {jp:'パスポートを持ってきてください。<span class="hl">あと</span>、写真も二枚必要です。',kana:'パスポートをもってきてください。あと、しゃしんもにまいひつようです。',rm:'Pasupōto o motte kite kudasai. Ato, shashin mo nimai hitsuyō desu.',zh:'請帶護照來。還有，也需要兩張照片。',
+   g:'<code>〜枚</code>是薄而平的東西的量詞（紙、照片、票）。<code>必要</code>是な形容詞，<code>〜が必要です</code>＝需要…。'},
+  {jp:'卵を三つください。<span class="hl">あと</span>、りんごも一つお願いします。',kana:'たまごをみっつください。あと、りんごもひとつおねがいします。',rm:'Tamago o mittsu kudasai. Ato, ringo mo hitotsu onegai shimasu.',zh:'請給我三顆蛋。還有，也麻煩給我一顆蘋果。',
+   g:'數量詞（<code>三つ</code>／<code>一つ</code>）放在助詞之後、動詞之前，<b>數量詞後面不加助詞</b>。'}
  ],
  warn:'「あと」原義是「之後」（<code>3日あと</code>／<code>あとで電話します</code>）。作追加用時很隨性，正式場合用<b>それに</b>、<b>さらに</b>。'},
 
 {n:8,jp:'じゃあ',rm:'jā',en:'那麼／那樣的話',cat:'condition',
  core:'<b>では</b>的口語縮約形。承接對方的話或既有狀況，導出<b>結論或下一步</b>。<br><span class="pat">（前提）→ じゃあ、＋［結論］。</span>',
  ex:[
-  {jp:'明日は雨が降ります。<span class="hl">じゃあ</span>、家にいます。',rm:'Ashita wa ame ga furimasu. Jā, ie ni imasu.',zh:'明天會下雨。那我就待在家。',
+  {jp:'明日は雨が降ります。<span class="hl">じゃあ</span>、家にいます。',kana:'あしたはあめがふります。じゃあ、いえにいます。',rm:'Ashita wa ame ga furimasu. Jā, ie ni imasu.',zh:'明天會下雨。那我就待在家。',
    g:'<code>雨が降ります</code>＝下雨（自然現象的主語用<b>が</b>）。<code>〜にいます</code>＝存在於某處（人／動物用います，物用あります）。'},
-  {jp:'この店は今日休みですよ。<span class="hl">じゃあ</span>、明日また来ます。',rm:'Kono mise wa kyō yasumi desu yo. Jā, ashita mata kimasu.',zh:'這家店今天休息喔。那我明天再來。',
+  {jp:'この店は今日休みですよ。<span class="hl">じゃあ</span>、明日また来ます。',kana:'このみせはきょうやすみですよ。じゃあ、あしたまたきます。',rm:'Kono mise wa kyō yasumi desu yo. Jā, ashita mata kimasu.',zh:'這家店今天休息喔。那我明天再來。',
    g:'句尾的<b>よ</b>用於告知對方還不知道的資訊。じゃあ承接這個新資訊，導出自己的下一步。'},
-  {jp:'みんな集まりましたね。<span class="hl">じゃあ</span>、始めましょう。',rm:'Minna atsumarimashita ne. Jā, hajimemashō.',zh:'大家都到了呢。那麼我們開始吧。',
-   g:'<code>〜ましょう</code>＝勸誘「一起…吧」。<code>集まります</code>是自動詞。じゃあ＋ましょう是開會、上課開場的固定組合。'}
+  {jp:'みんな集まりましたね。<span class="hl">じゃあ</span>、始めましょう。',kana:'みんなあつまりましたね。じゃあ、はじめましょう。',rm:'Minna atsumarimashita ne. Jā, hajimemashō.',zh:'大家都到了呢。那麼我們開始吧。',
+   g:'<code>〜ましょう</code>＝勸誘「一起…吧」。<code>集まります</code>是自動詞。じゃあ＋ましょう是開會、上課開場的固定組合。'},
+  {jp:'もう九時ですね。<span class="hl">じゃあ</span>、そろそろ帰ります。',kana:'もうくじですね。じゃあ、そろそろかえります。',rm:'Mō kuji desu ne. Jā, sorosoro kaerimasu.',zh:'已經九點了呢。那我差不多該回去了。',
+   g:'<code>もう</code>＝已經；<code>そろそろ</code>＝差不多該…。じゃあ＋そろそろ是告辭時的固定說法。'},
+  {jp:'これは千円です。<span class="hl">じゃあ</span>、これをください。',kana:'これはせんえんです。じゃあ、これをください。',rm:'Kore wa sen\'en desu. Jā, kore o kudasai.',zh:'這個一千日圓。那請給我這個。',
+   g:'聽到價錢後用じゃあ做決定。<code>〜をください</code>＝請給我…，是購物最基本的句型。'},
+  {jp:'今は忙しいです。<span class="hl">じゃあ</span>、あとで電話します。',kana:'いまはいそがしいです。じゃあ、あとででんわします。',rm:'Ima wa isogashii desu. Jā, ato de denwa shimasu.',zh:'現在很忙。那我等一下再打電話。',
+   g:'<code>あとで</code>＝之後、等一下。<code>電話します</code>是「名詞＋します」的する動詞。'}
  ],
  warn:'也常用於道別：<code>じゃあ、また明日。</code>正式場合請用<b>では</b>（<code>では、失礼します</code>）。'},
 
 {n:9,jp:'もし',rm:'moshi',en:'如果',cat:'condition',
  core:'<b>副詞</b>，本身不能連接句子，<b>必須與條件形呼應</b>：<br><span class="pat">もし＋〜たら／〜なら／〜ば、＋［結果］。</span><br>它的作用是<b>預告「這是假設」</b>，讓聽者早一步進入假設語境。',
  ex:[
-  {jp:'<span class="hl">もし</span>明日天気が良かったら、公園に行きます。',rm:'Moshi ashita tenki ga yokattara, kōen ni ikimasu.',zh:'如果明天天氣好的話，我要去公園。',
+  {jp:'<span class="hl">もし</span>明日天気が良かったら、公園に行きます。',kana:'もしあしたてんきがよかったら、こうえんにいきます。',rm:'Moshi ashita tenki ga yokattara, kōen ni ikimasu.',zh:'如果明天天氣好的話，我要去公園。',
    g:'い形容詞的たら形＝去<b>い</b>＋<b>かったら</b>：良い→良かったら、寒い→寒かったら。動詞則是た形＋ら：降る→降ったら。'},
-  {jp:'<span class="hl">もし</span>雨が降ったら、試合は中止です。',rm:'Moshi ame ga futtara, shiai wa chūshi desu.',zh:'如果下雨的話，比賽就取消。',
+  {jp:'<span class="hl">もし</span>雨が降ったら、試合は中止です。',kana:'もしあめがふったら、しあいはちゅうしです。',rm:'Moshi ame ga futtara, shiai wa chūshi desu.',zh:'如果下雨的話，比賽就取消。',
    g:'動詞的たら形＝<b>た形＋ら</b>：降る→降った→降ったら。後句可以是名詞句（<code>中止です</code>），不限動詞。'},
-  {jp:'<span class="hl">もし</span>時間があれば、手伝ってください。',rm:'Moshi jikan ga areba, tetsudatte kudasai.',zh:'如果有時間的話，請幫我。',
-   g:'<b>ば形</b>：ある→あれば（字尾う段改え段＋ば）。もし也能搭配ば形，後句要接請求時比たら更自然。'}
+  {jp:'<span class="hl">もし</span>時間があれば、手伝ってください。',kana:'もしじかんがあれば、てつだってください。',rm:'Moshi jikan ga areba, tetsudatte kudasai.',zh:'如果有時間的話，請幫我。',
+   g:'<b>ば形</b>：ある→あれば（字尾う段改え段＋ば）。もし也能搭配ば形，後句要接請求時比たら更自然。'},
+  {jp:'<span class="hl">もし</span>安かったら、買います。',kana:'もしやすかったら、かいます。',rm:'Moshi yasukattara, kaimasu.',zh:'如果便宜的話，我就買。',
+   g:'い形容詞たら形：<code>安い→安かったら</code>。もし可以省略，加上去只是更強調「假設」。'},
+  {jp:'<span class="hl">もし</span>道が分からなかったら、電話してください。',kana:'もしみちがわからなかったら、でんわしてください。',rm:'Moshi michi ga wakaranakattara, denwa shite kudasai.',zh:'如果不知道路的話，請打電話給我。',
+   g:'否定的たら形＝<b>ない形去い＋かったら</b>：<code>分からない→分からなかったら</code>。'},
+  {jp:'<span class="hl">もし</span>暇だったら、一緒に映画を見ませんか。',kana:'もしひまだったら、いっしょにえいがをみませんか。',rm:'Moshi hima dattara, issho ni eiga o mimasen ka.',zh:'如果有空的話，要不要一起看電影？',
+   g:'な形容詞・名詞的たら形＝<b>＋だったら</b>：<code>暇→暇だったら</code>。<code>〜ませんか</code>＝邀約「要不要…」。'}
  ],
  warn:'「もし」可以省略（<code>明日晴れたら行きます</code>也通），但<b>條件形不能省略</b>。×<code>もし明日天気が良いです、行きます</code>。'},
 
 {n:10,jp:'なら',rm:'nara',en:'如果是…的話',cat:'condition',
  core:'<b>條件助詞</b>，接在<b>名詞或普通形</b>之後。特色是<b>承接對方剛提到的話題</b>當前提（主題提示）。<br><span class="pat">名詞／普通形＋なら、＋［建議・請求・意見］。</span>',
  ex:[
-  {jp:'明日来られない<span class="hl">なら</span>、電話してください。',rm:'Ashita korarenai nara, denwa shite kudasai.',zh:'如果明天不能來的話，請打電話。',
+  {jp:'明日来られない<span class="hl">なら</span>、電話してください。',kana:'あしたこられないなら、でんわしてください。',rm:'Ashita korarenai nara, denwa shite kudasai.',zh:'如果明天不能來的話，請打電話。',
    g:'<code>来られない</code>＝来る的可能形否定（来る→来られる→来られない）。<b>なら的後句可以是請求／建議</b>，這是它與たら最實用的差別。'},
-  {jp:'日本語<span class="hl">なら</span>、田中さんに聞いてください。',rm:'Nihongo nara, Tanaka-san ni kiite kudasai.',zh:'日文的話，請問田中先生。',
+  {jp:'日本語<span class="hl">なら</span>、田中さんに聞いてください。',kana:'にほんごなら、たなかさんにきいてください。',rm:'Nihongo nara, Tanaka-san ni kiite kudasai.',zh:'日文的話，請問田中先生。',
    g:'<b>名詞直接接なら，不加だ</b>。這句典型地承接對方剛提到的話題（「我想學日文」→「日文的話…」），後句接請求。'},
-  {jp:'安い<span class="hl">なら</span>、買います。',rm:'Yasui nara, kaimasu.',zh:'便宜的話，我就買。',
-   g:'い形容詞可<b>直接</b>接なら（<code>安い＋なら</code>）。な形容詞與名詞要去掉だ再接：<code>便利なら</code>、<code>学生なら</code>。'}
+  {jp:'安い<span class="hl">なら</span>、買います。',kana:'やすいなら、かいます。',rm:'Yasui nara, kaimasu.',zh:'便宜的話，我就買。',
+   g:'い形容詞可<b>直接</b>接なら（<code>安い＋なら</code>）。な形容詞與名詞要去掉だ再接：<code>便利なら</code>、<code>学生なら</code>。'},
+  {jp:'寿司<span class="hl">なら</span>、駅前の店がおいしいですよ。',kana:'すしなら、えきまえのみせがおいしいですよ。',rm:'Sushi nara, ekimae no mise ga oishii desu yo.',zh:'壽司的話，車站前那家店很好吃喔。',
+   g:'<code>名詞＋なら</code>承接對方提到的話題，再給<b>建議或資訊</b>。句尾<b>よ</b>表示告知。'},
+  {jp:'京都に行く<span class="hl">なら</span>、秋がいいです。',kana:'きょうとにいくなら、あきがいいです。',rm:'Kyōto ni iku nara, aki ga ii desu.',zh:'如果要去京都的話，秋天比較好。',
+   g:'動詞<b>辭書形＋なら</b>＝「如果打算…的話」，後句給建議。<code>〜がいいです</code>＝…比較好。'},
+  {jp:'暇<span class="hl">なら</span>、手伝ってください。',kana:'ひまなら、てつだってください。',rm:'Hima nara, tetsudatte kudasai.',zh:'有空的話，請幫我一下。',
+   g:'な形容詞<b>去だ直接接なら</b>（<code>暇＋なら</code>，不說暇だなら）。後句接請求<code>〜てください</code>。'}
  ],
  warn:'比較：<b>なら</b>＝「既然是那樣的話」（重前提，後可接請求）／<b>たら</b>＝「當…成立時」（重時間先後）。名詞後面直接接なら，<b>不加だ</b>：○<code>日本語なら</code>、×<code>日本語だなら</code>。'},
 
 {n:11,jp:'やっぱり',rm:'yappari',en:'果然／還是',cat:'adverb',
  core:'<b>副詞</b>（＝やはり的口語形），三大用法：<br>① <b>果然</b>如我所料<br>② 想了想<b>還是</b>選A<br>③ <b>畢竟</b>一般來說就是這樣',
  ex:[
-  {jp:'食べてみました。<span class="hl">やっぱり</span>、おいしかったです。',rm:'Tabete mimashita. Yappari, oishikatta desu.',zh:'我吃了看看。果然很好吃。',
+  {jp:'食べてみました。<span class="hl">やっぱり</span>、おいしかったです。',kana:'たべてみました。やっぱり、おいしかったです。',rm:'Tabete mimashita. Yappari, oishikatta desu.',zh:'我吃了看看。果然很好吃。',
    g:'<code>〜てみます</code>＝試著做看看（て形＋みる）。<code>おいしかったです</code>＝い形容詞過去式（去い＋かった）。此處為用法①「果然如預期」。'},
-  {jp:'いろいろ考えましたが、<span class="hl">やっぱり</span>これにします。',rm:'Iroiro kangaemashita ga, yappari kore ni shimasu.',zh:'我考慮了很多，還是決定選這個。',
+  {jp:'いろいろ考えましたが、<span class="hl">やっぱり</span>これにします。',kana:'いろいろかんがえましたが、やっぱりこれにします。',rm:'Iroiro kangaemashita ga, yappari kore ni shimasu.',zh:'我考慮了很多，還是決定選這個。',
    g:'<code>〜にします</code>＝決定選擇…（點餐、做決定常用）。此處為用法②「想來想去還是」。'},
-  {jp:'毎日運動しています。<span class="hl">やっぱり</span>、健康が一番大切ですから。',rm:'Mainichi undō shite imasu. Yappari, kenkō ga ichiban taisetsu desu kara.',zh:'我每天運動。畢竟健康最重要。',
-   g:'此處為用法③「畢竟、一般來說就是這樣」。<code>〜が一番＋形容詞</code>＝最…，句尾<code>から</code>補述理由。'}
+  {jp:'毎日運動しています。<span class="hl">やっぱり</span>、健康が一番大切ですから。',kana:'まいにちうんどうしています。やっぱり、けんこうがいちばんたいせつですから。',rm:'Mainichi undō shite imasu. Yappari, kenkō ga ichiban taisetsu desu kara.',zh:'我每天運動。畢竟健康最重要。',
+   g:'此處為用法③「畢竟、一般來說就是這樣」。<code>〜が一番＋形容詞</code>＝最…，句尾<code>から</code>補述理由。'},
+  {jp:'<span class="hl">やっぱり</span>日本の夏は暑いですね。',kana:'やっぱりにほんのなつはあついですね。',rm:'Yappari Nihon no natsu wa atsui desu ne.',zh:'日本的夏天果然很熱呢。',
+   g:'用法①「果然如預期」。句尾<b>ね</b>向對方尋求同感。'},
+  {jp:'行くと言いましたが、<span class="hl">やっぱり</span>やめます。',kana:'いくといいましたが、やっぱりやめます。',rm:'Iku to iimashita ga, yappari yamemasu.',zh:'我說過要去，但還是不去了。',
+   g:'用法②「改變主意」。<code>〜と言いました</code>＝說了…（引用用<b>と</b>）。<code>やめます</code>＝作罷、不做了。'},
+  {jp:'冬は<span class="hl">やっぱり</span>鍋がいいですね。',kana:'ふゆはやっぱりなべがいいですね。',rm:'Fuyu wa yappari nabe ga ii desu ne.',zh:'冬天果然還是吃火鍋好呢。',
+   g:'用法③「說到…果然還是…」。<code>〜はやっぱり〜がいい</code>是表達一般共識的常見句型。'}
  ],
  warn:'正式書面請用<b>やはり</b>；「やっぱ」是更隨性的縮短形，只用於熟人間。'},
 
 {n:12,jp:'とにかく',rm:'tonikaku',en:'總之／無論如何',cat:'adverb',
  core:'<b>副詞</b>。把前面的問題暫時擱下，<b>先處理眼前最重要的事</b>。常搭配<code>まず</code>（首先）。<br><span class="pat">（狀況）。＋とにかく＋［優先行動］。</span>',
  ex:[
-  {jp:'天気は悪いです。でも、<span class="hl">とにかく</span>行きましょう。',rm:'Tenki wa warui desu. Demo, tonikaku ikimashō.',zh:'天氣很差。但總之我們還是去吧。',
+  {jp:'天気は悪いです。でも、<span class="hl">とにかく</span>行きましょう。',kana:'てんきはわるいです。でも、とにかくいきましょう。',rm:'Tenki wa warui desu. Demo, tonikaku ikimashō.',zh:'天氣很差。但總之我們還是去吧。',
    g:'<code>〜ましょう</code>＝勸誘形「一起…吧」（ます形去ます＋ましょう）。とにかく修飾後面的動詞，強調「先不管條件」。'},
-  {jp:'理由はあとで聞きます。<span class="hl">とにかく</span>、まず座ってください。',rm:'Riyū wa ato de kikimasu. Tonikaku, mazu suwatte kudasai.',zh:'理由等一下再聽。總之請先坐下。',
+  {jp:'理由はあとで聞きます。<span class="hl">とにかく</span>、まず座ってください。',kana:'りゆうはあとでききます。とにかく、まずすわってください。',rm:'Riyū wa ato de kikimasu. Tonikaku, mazu suwatte kudasai.',zh:'理由等一下再聽。總之請先坐下。',
    g:'とにかく常與<code>まず</code>（首先）搭配。這裡的<code>あとで</code>＝之後，是「あと」的原義用法。'},
-  {jp:'方法は分かりません。<span class="hl">とにかく</span>やってみます。',rm:'Hōhō wa wakarimasen. Tonikaku yatte mimasu.',zh:'我不知道方法。總之先試試看。',
-   g:'<code>〜てみます</code>＝試著做看看。とにかく直接修飾後面的動詞，中間<b>不加逗號</b>也很自然。'}
+  {jp:'方法は分かりません。<span class="hl">とにかく</span>やってみます。',kana:'ほうほうはわかりません。とにかくやってみます。',rm:'Hōhō wa wakarimasen. Tonikaku yatte mimasu.',zh:'我不知道方法。總之先試試看。',
+   g:'<code>〜てみます</code>＝試著做看看。とにかく直接修飾後面的動詞，中間<b>不加逗號</b>也很自然。'},
+  {jp:'<span class="hl">とにかく</span>、一度食べてみてください。',kana:'とにかく、いちどたべてみてください。',rm:'Tonikaku, ichido tabete mite kudasai.',zh:'總之，請先吃一次看看。',
+   g:'<code>〜てみてください</code>＝請試著…看看。<code>一度</code>＝一次。とにかく催促對方先行動。'},
+  {jp:'時間がありません。<span class="hl">とにかく</span>急ぎましょう。',kana:'じかんがありません。とにかくいそぎましょう。',rm:'Jikan ga arimasen. Tonikaku isogimashō.',zh:'沒有時間了。總之我們快一點吧。',
+   g:'<code>急ぎます→急ぎましょう</code>（勸誘形）。とにかく把話題拉回「現在最該做的事」。'},
+  {jp:'今日は<span class="hl">とにかく</span>暑いです。',kana:'きょうはとにかくあついです。',rm:'Kyō wa tonikaku atsui desu.',zh:'今天總之就是熱。',
+   g:'とにかく修飾形容詞時是<b>強調程度</b>（反正就是很…），和「無論如何先做」的用法不同。'}
  ],
  warn:'近義比較：<b>とにかく</b>＝總之先做／<b>とりあえず</b>＝暫且先這樣（之後可能改）／<b>ともかく</b>＝姑且不論（較書面）。'},
 
 {n:13,jp:'もちろん',rm:'mochiron',en:'當然',cat:'adverb',
  core:'<b>副詞</b>，表示「這是理所當然的」。可<b>單獨回答</b>：<code>もちろんです。</code><br><span class="pat">もちろん＋［當然成立的內容］。</span>',
  ex:[
-  {jp:'明日のパーティーに来てください。<span class="hl">もちろん</span>、友達も来てもいいですよ。',rm:'Ashita no pātī ni kite kudasai. Mochiron, tomodachi mo kite mo ii desu yo.',zh:'請來參加明天的派對。當然，朋友也可以一起來喔。',
+  {jp:'明日のパーティーに来てください。<span class="hl">もちろん</span>、友達も来てもいいですよ。',kana:'あしたのパーティーにきてください。もちろん、ともだちもきてもいいですよ。',rm:'Ashita no pātī ni kite kudasai. Mochiron, tomodachi mo kite mo ii desu yo.',zh:'請來參加明天的派對。當然，朋友也可以一起來喔。',
    g:'<code>〜てもいいです</code>＝可以…（許可，て形＋もいいです）。注意兩個も功能不同：<code>友達も</code>的も＝「也」，<code>来ても</code>的も屬句型的一部分。'},
-  {jp:'手伝ってくれますか。<span class="hl">もちろん</span>です。',rm:'Tetsudatte kuremasu ka. Mochiron desu.',zh:'可以幫我嗎？當然可以。',
+  {jp:'手伝ってくれますか。<span class="hl">もちろん</span>です。',kana:'てつだってくれますか。もちろんです。',rm:'Tetsudatte kuremasu ka. Mochiron desu.',zh:'可以幫我嗎？當然可以。',
    g:'<code>〜てくれますか</code>＝請對方為我做…。回答時<b>單用もちろん＋です</b>就能成句，這是最常見的形式。'},
-  {jp:'日本語は<span class="hl">もちろん</span>、英語も話せます。',rm:'Nihongo wa mochiron, eigo mo hanasemasu.',zh:'日文當然會，英文也會說。',
-   g:'<code>AはもちろんBも</code>＝A不用說，連B也…。<code>話せます</code>是話す的可能形（字尾う段改え段＋ます）。'}
+  {jp:'日本語は<span class="hl">もちろん</span>、英語も話せます。',kana:'にほんごはもちろん、えいごもはなせます。',rm:'Nihongo wa mochiron, eigo mo hanasemasu.',zh:'日文當然會，英文也會說。',
+   g:'<code>AはもちろんBも</code>＝A不用說，連B也…。<code>話せます</code>是話す的可能形（字尾う段改え段＋ます）。'},
+  {jp:'一緒に行きますか。<span class="hl">もちろん</span>、行きます。',kana:'いっしょにいきますか。もちろん、いきます。',rm:'Issho ni ikimasu ka. Mochiron, ikimasu.',zh:'要一起去嗎？當然要去。',
+   g:'もちろん放在句首，後面接完整的回答。<code>一緒に</code>＝一起。'},
+  {jp:'<span class="hl">もちろん</span>、宿題はもうしました。',kana:'もちろん、しゅくだいはもうしました。',rm:'Mochiron, shukudai wa mō shimashita.',zh:'當然，作業已經寫了。',
+   g:'<code>もう＋ました</code>＝已經…了。對照：<code>まだ＋ていません</code>＝還沒…。'},
+  {jp:'子供は<span class="hl">もちろん</span>、大人も楽しめます。',kana:'こどもはもちろん、おとなもたのしめます。',rm:'Kodomo wa mochiron, otona mo tanoshimemasu.',zh:'小孩不用說，連大人也能樂在其中。',
+   g:'<code>AはもちろんBも</code>句型。<code>楽しめます</code>是<code>楽しむ</code>的可能形（む→め＋ます）。'}
  ],
  warn:'回答上司時單說「もちろん」略顯隨便，加です更禮貌：<code>もちろんです／もちろん大丈夫です</code>。'},
 
 {n:14,jp:'たぶん',rm:'tabun',en:'大概／應該',cat:'adverb',
  core:'<b>推測副詞</b>，確信度約 <b>60〜80%</b>。習慣與句尾推測形<b>呼應</b>使用：<br><span class="pat">たぶん＋〜でしょう／〜と思います。</span>',
  ex:[
-  {jp:'明日は<span class="hl">たぶん</span>雨が降るでしょう。',rm:'Ashita wa tabun ame ga furu deshō.',zh:'明天大概會下雨吧。',
+  {jp:'明日は<span class="hl">たぶん</span>雨が降るでしょう。',kana:'あしたはたぶんあめがふるでしょう。',rm:'Ashita wa tabun ame ga furu deshō.',zh:'明天大概會下雨吧。',
    g:'<code>〜でしょう</code>＝推測（普通形＋でしょう：降る→降るでしょう）。たぶん與でしょう成對出現才自然，只寫たぶん＋断定句會怪。'},
-  {jp:'彼は<span class="hl">たぶん</span>来ないと思います。',rm:'Kare wa tabun konai to omoimasu.',zh:'我想他大概不會來。',
+  {jp:'彼は<span class="hl">たぶん</span>来ないと思います。',kana:'かれはたぶんこないとおもいます。',rm:'Kare wa tabun konai to omoimasu.',zh:'我想他大概不會來。',
    g:'たぶん也可與<code>〜と思います</code>呼應。引用自己的判斷用助詞<b>と</b>；<code>来ない</code>是来る的ない形（不規則變化）。'},
-  {jp:'この本は<span class="hl">たぶん</span>図書館にあるでしょう。',rm:'Kono hon wa tabun toshokan ni aru deshō.',zh:'這本書大概圖書館裡有吧。',
-   g:'<code>〜にあります</code>＝（物）存在於某處，場所用<b>に</b>。普通形<code>ある</code>＋でしょう表推測。'}
+  {jp:'この本は<span class="hl">たぶん</span>図書館にあるでしょう。',kana:'このほんはたぶんとしょかんにあるでしょう。',rm:'Kono hon wa tabun toshokan ni aru deshō.',zh:'這本書大概圖書館裡有吧。',
+   g:'<code>〜にあります</code>＝（物）存在於某處，場所用<b>に</b>。普通形<code>ある</code>＋でしょう表推測。'},
+  {jp:'田中さんは<span class="hl">たぶん</span>もう帰ったと思います。',kana:'たなかさんはたぶんもうかえったとおもいます。',rm:'Tanaka-san wa tabun mō kaetta to omoimasu.',zh:'我想田中先生大概已經回去了。',
+   g:'<code>〜と思います</code>前面用<b>普通形</b>：<code>帰りました→帰った</code>。<code>もう</code>＝已經。'},
+  {jp:'あの店は<span class="hl">たぶん</span>高いでしょう。',kana:'あのみせはたぶんたかいでしょう。',rm:'Ano mise wa tabun takai deshō.',zh:'那家店大概很貴吧。',
+   g:'い形容詞可直接＋でしょう（<code>高い＋でしょう</code>）。な形容詞・名詞也是直接接：<code>静かでしょう</code>、<code>学生でしょう</code>。'},
+  {jp:'<span class="hl">たぶん</span>十分ぐらいで着くと思います。',kana:'たぶんじゅっぷんぐらいでつくとおもいます。',rm:'Tabun juppun gurai de tsuku to omoimasu.',zh:'我想大概十分鐘左右會到。',
+   g:'<code>〜ぐらい</code>＝大約；<code>時間＋で</code>表所需時間。たぶん也可以放在句首。'}
  ],
  warn:'確信度階梯：<code>絶対に(100%)＞きっと(90%)＞たぶん(70%)＞もしかしたら(30%)</code>。書面正式用<b>おそらく</b>。'},
 
 {n:15,jp:'それとも',rm:'soretomo',en:'還是（二選一）',cat:'contrast',
  core:'<b>接續詞</b>，只用在<b>疑問句之間</b>，請對方二選一。<br><span class="pat">Aですか。＋それとも、＋Bですか。</span>',
  ex:[
-  {jp:'コーヒーにしますか。<span class="hl">それとも</span>、紅茶にしますか。',rm:'Kōhī ni shimasu ka. Soretomo, kōcha ni shimasu ka.',zh:'你要咖啡？還是紅茶？',
+  {jp:'コーヒーにしますか。<span class="hl">それとも</span>、紅茶にしますか。',kana:'コーヒーにしますか。それとも、こうちゃにしますか。',rm:'Kōhī ni shimasu ka. Soretomo, kōcha ni shimasu ka.',zh:'你要咖啡？還是紅茶？',
    g:'<b>前後都必須是疑問句</b>（〜か）。<code>〜にします</code>＝決定選…。也可簡化為<code>コーヒー、それとも紅茶？</code>'},
-  {jp:'歩いて行きますか。<span class="hl">それとも</span>、バスで行きますか。',rm:'Aruite ikimasu ka. Soretomo, basu de ikimasu ka.',zh:'你要走去？還是搭公車去？',
+  {jp:'歩いて行きますか。<span class="hl">それとも</span>、バスで行きますか。',kana:'あるいていきますか。それとも、バスでいきますか。',rm:'Aruite ikimasu ka. Soretomo, basu de ikimasu ka.',zh:'你要走去？還是搭公車去？',
    g:'<code>歩いて行きます</code>＝走著去（て形表方式）。交通工具用助詞<b>で</b>。前後都是<code>〜か</code>疑問句才能用それとも。'},
-  {jp:'今日行きますか。<span class="hl">それとも</span>、明日にしますか。',rm:'Kyō ikimasu ka. Soretomo, ashita ni shimasu ka.',zh:'今天去？還是改成明天？',
-   g:'<code>〜にします</code>＝決定選…。二選一時兩個選項的<b>句型要對稱</b>（都用ますか），聽起來才自然。'}
+  {jp:'今日行きますか。<span class="hl">それとも</span>、明日にしますか。',kana:'きょういきますか。それとも、あしたにしますか。',rm:'Kyō ikimasu ka. Soretomo, ashita ni shimasu ka.',zh:'今天去？還是改成明天？',
+   g:'<code>〜にします</code>＝決定選…。二選一時兩個選項的<b>句型要對稱</b>（都用ますか），聽起來才自然。'},
+  {jp:'これはあなたの傘ですか。<span class="hl">それとも</span>、田中さんのですか。',kana:'これはあなたのかさですか。それとも、たなかさんのですか。',rm:'Kore wa anata no kasa desu ka. Soretomo, Tanaka-san no desu ka.',zh:'這是你的傘？還是田中先生的？',
+   g:'<code>田中さんの</code>＝田中先生的（東西），<b>の</b>後面的名詞<code>傘</code>可以省略。'},
+  {jp:'肉が好きですか。<span class="hl">それとも</span>、魚が好きですか。',kana:'にくがすきですか。それとも、さかながすきですか。',rm:'Niku ga suki desu ka. Soretomo, sakana ga suki desu ka.',zh:'你喜歡肉？還是喜歡魚？',
+   g:'兩個選項句型對稱（<code>〜が好きですか</code>）。<code>好き</code>的對象用<b>が</b>。'},
+  {jp:'ここで食べますか。<span class="hl">それとも</span>、持って帰りますか。',kana:'ここでたべますか。それとも、もってかえりますか。',rm:'Koko de tabemasu ka. Soretomo, motte kaerimasu ka.',zh:'要在這裡吃？還是帶走？',
+   g:'<code>持って帰ります</code>＝帶回去（て形連接兩個動作），是店員常問的句子。'}
  ],
  warn:'陳述句的「或」<b>不能</b>用それとも，要用<b>または</b>：○<code>ペンまたは鉛筆で書いてください</code>、×<code>ペンそれとも鉛筆で…</code>。'}
 ];
@@ -394,6 +485,7 @@ function render(){
             <div class="exjp">${e.jp}</div>
             <button class="spk" onclick="speak(this.parentNode.querySelector('.exjp').innerText,this)">🔊</button>
           </div>
+          ${e.kana?`<div class="exkana">${e.kana}</div>`:''}
           <div class="exrm">${e.rm}</div>
           <div class="exzh">${e.zh}</div>
           <div class="gram"><div class="gt">📖 文法解析</div>${e.g}</div>
