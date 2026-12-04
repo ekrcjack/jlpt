@@ -76,9 +76,9 @@ body{
 .spk.C,.spk.E,.spk.R,.spk.S,.spk.K,.spk.Y,.spk.W{background:var(--c);}
 .line-body{flex:1;min-width:0;}
 .jp-row{display:flex;align-items:flex-start;gap:10px;margin-bottom:4px;}
-.jp-text{font-size:1.15em;font-weight:600;line-height:1.5;color:#f1f5f9;flex:1;}
-.romaji{font-size:.88em;color:var(--accent);font-style:italic;margin-bottom:3px;line-height:1.4;}
-.zh{font-size:.92em;color:var(--muted);line-height:1.4;}
+.jp-text{font-size:calc(1.15em * var(--ex-scale,1));font-weight:600;line-height:1.5;color:#f1f5f9;flex:1;}
+.romaji{font-size:calc(.88em * var(--ex-scale,1));color:var(--accent);font-style:italic;margin-bottom:3px;line-height:1.4;}
+.zh{font-size:calc(.92em * var(--ex-scale,1));color:var(--muted);line-height:1.4;}
 .gram{
   margin-top:8px;padding:8px 10px 8px 12px;border-left:2px solid var(--accent2);
   background:rgba(129,140,248,.05);border-radius:0 4px 4px 0;
@@ -119,6 +119,14 @@ body{
 }
 .cbtn:hover{background:var(--hover);}
 .cbtn.stop{background:rgba(251,113,133,.2);color:var(--pink);}
+/* 例句字體大小 */
+.size-pick{display:flex;align-items:center;gap:8px;font-size:.85em;color:var(--muted);font-weight:600;}
+.size-pick select{
+  padding:6px 10px;border-radius:10px;border:1px solid var(--line);cursor:pointer;
+  background:var(--panel2);color:var(--text);font-weight:700;font-size:1em;font-family:inherit;
+}
+/* 連續播放中正在唸的那一句 */
+.line.cur{background:rgba(56,189,248,.08);border-radius:10px;margin:0 -10px;padding-left:10px;padding-right:10px;}
 /* 回到最上面 */
 .fab{
   position:fixed;right:22px;bottom:78px;z-index:35;
@@ -141,7 +149,7 @@ body{
   .unit-btn{padding:6px 11px;font-size:.75em;gap:6px;}
   .main{padding:18px 16px 40px;}
   .unit-head h2{font-size:1.4em;}
-  .jp-text{font-size:1.05em;}
+  .jp-text{font-size:calc(1.05em * var(--ex-scale,1));}
   .controls{gap:10px;padding:10px;}
   .fab{right:14px;bottom:70px;width:42px;height:42px;}
   .speed input{width:90px;}
@@ -164,6 +172,11 @@ body{
       <input type="range" id="speed" min="0.5" max="1.2" step="0.05" value="0.8">
       <span class="val" id="speedVal">0.8x</span>
     </div>
+    <label class="size-pick">字體
+      <select id="exSize" title="例句字體大小">
+        <option value="0.85">小</option><option value="1" selected>中</option><option value="1.2">大</option><option value="1.45">超大</option>
+      </select>
+    </label>
     <button class="cbtn stop" id="stopBtn">⏹ 停止</button>
   </div>
 </div>
@@ -231,6 +244,7 @@ function stopAll(){
   synth.cancel();
   _cur = null;
   playingScene=false;
+  clearFollow();
   if(curBtn){curBtn.classList.remove('playing');curBtn.textContent='🔊';curBtn=null;}
   document.querySelectorAll('.play').forEach(b=>{b.classList.remove('playing');b.textContent='🔊';});
 }
@@ -277,9 +291,25 @@ function speak(text, btn, onend){
   _speakTimer = setTimeout(()=>{ _speakTimer=null; step(0); }, 80);
 }
 
+/* 連續播放時畫面跟著跑：標示正在唸的句子，不在可視範圍內才捲過去 */
+function clearFollow(){
+  document.querySelectorAll('.line.cur').forEach(el=>el.classList.remove('cur'));
+}
+function follow(el){
+  clearFollow();
+  if(!el) return;
+  el.classList.add('cur');
+  const r=el.getBoundingClientRect(), m=document.getElementById('main').getBoundingClientRect();
+  const top=Math.max(0,m.top), bottom=Math.min(window.innerHeight,m.bottom);
+  if(r.top>=top && r.bottom<=bottom) return;   // 已完整在畫面內：不捲，避免抖動
+  const smooth=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  el.scrollIntoView({block:'center', behavior: smooth?'smooth':'auto'});
+}
+
 function playScene(lines, btns, i){
-  if(i>=lines.length){playingScene=false;return;}
+  if(i>=lines.length){playingScene=false;clearFollow();return;}
   playingScene=true;
+  follow(btns[i] && btns[i].closest('.line'));
   speak(lines[i], btns[i], ()=>{ if(playingScene) setTimeout(()=>playScene(lines,btns,i+1),350); });
 }
 
@@ -327,7 +357,7 @@ function selectUnit(k,btn){
   m.scrollTop=0;
   // 綁定單句
   m.querySelectorAll('.play').forEach(btn=>{
-    btn.onclick=e=>{e.stopPropagation();playingScene=false;speak(decodeURIComponent(btn.dataset.jp),btn);};
+    btn.onclick=e=>{e.stopPropagation();playingScene=false;clearFollow();speak(decodeURIComponent(btn.dataset.jp),btn);};
   });
   // 綁定場景連播
   m.querySelectorAll('.scene-play').forEach(btn=>{
@@ -349,6 +379,16 @@ document.getElementById('speed').oninput=e=>{
   document.getElementById('speedVal').textContent=parseFloat(e.target.value).toFixed(1)+'x';
 };
 document.getElementById('stopBtn').onclick=()=>{ stopAll(); };
+
+/* 例句字體大小（小／中／大／超大），與其他頁共用 localStorage 設定 */
+const exSize=document.getElementById('exSize');
+function applyExSize(v){ document.documentElement.style.setProperty('--ex-scale', v); }
+try{ const v=localStorage.getItem('han-ex-size'); if(v && [...exSize.options].some(o=>o.value===v)) exSize.value=v; }catch(e){}
+applyExSize(exSize.value);
+exSize.addEventListener('change',()=>{
+  applyExSize(exSize.value);
+  try{ localStorage.setItem('han-ex-size', exSize.value); }catch(e){}
+});
 
 renderSidebar();
 selectUnit('1',document.querySelector('.unit-btn'));

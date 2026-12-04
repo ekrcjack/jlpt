@@ -28,28 +28,6 @@ body{
   padding-bottom:64px;
 }
 
-/* ── 版首 ── */
-header{
-  background:var(--ink);
-  color:#fff;
-  padding:34px 20px 30px;
-}
-.head-in{max-width:980px;margin:0 auto}
-.eyebrow{
-  font-size:11px;letter-spacing:.22em;text-transform:uppercase;
-  color:#96A3BC;margin-bottom:14px;
-}
-h1{
-  font-family:var(--mincho);
-  font-weight:600;
-  font-size:clamp(28px,7vw,44px);
-  line-height:1.25;
-  letter-spacing:.02em;
-}
-h1 .tail-i{color:#FF7C8E}
-h1 .tail-na{color:#5FD3BE}
-.sub{color:#B7C2D6;font-size:14px;margin-top:12px;max-width:46em}
-
 /* ── 對照表 ── */
 .compare{max-width:980px;margin:26px auto 0;padding:0 16px}
 .compare h2{
@@ -103,6 +81,11 @@ td:first-child{color:var(--ink-soft);white-space:nowrap;width:22%}
 }
 .search:focus{outline:2px solid var(--ink);outline-offset:1px}
 .count{font-size:12px;color:var(--ink-soft);white-space:nowrap}
+.size-pick{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:var(--ink-soft);white-space:nowrap}
+.size-pick select{
+  font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--rule);border-radius:2px;
+  background:var(--card);color:var(--ink);cursor:pointer;
+}
 
 /* ── 群組標題 ── */
 .group{max-width:980px;margin:0 auto;padding:0 16px}
@@ -161,12 +144,12 @@ td:first-child{color:var(--ink-soft);white-space:nowrap;width:22%}
 .ex{padding:13px 0;border-bottom:1px solid #EEF0F4}
 .ex:last-child{border-bottom:none;padding-bottom:0}
 .ex-line{display:flex;gap:9px;align-items:flex-start}
-.ex-jp{font-family:var(--mincho);font-size:16.5px;line-height:1.55;flex:1}
+.ex-jp{font-family:var(--mincho);font-size:calc(16.5px * var(--ex-scale,1));line-height:1.55;flex:1}
 .romaji,.ex-ro{
   font-family:var(--sans);font-size:12px;letter-spacing:.02em;
   color:var(--ink-soft);font-style:italic;
 }
-.ex-ro{margin-top:2px}
+.ex-ro{margin-top:2px;font-size:calc(12px * var(--ex-scale,1))}
 .form .ro{
   display:block;font-family:var(--sans);font-size:10.5px;font-style:italic;
   color:var(--ink-soft);margin-top:1px;letter-spacing:.01em;
@@ -176,7 +159,7 @@ td:first-child{color:var(--ink-soft);white-space:nowrap;width:22%}
   color:var(--ink-soft);margin-top:1px;
 }
 .qword + .romaji{margin-bottom:2px}
-.ex-zh{font-size:13px;color:var(--ink-soft);margin-top:3px}
+.ex-zh{font-size:calc(13px * var(--ex-scale,1));color:var(--ink-soft);margin-top:3px}
 .note{
   margin-top:7px;font-size:12.5px;line-height:1.55;
   padding:7px 10px;border-left:2px solid;
@@ -294,14 +277,6 @@ footer{
 </head>
 <body>
 
-<header>
-  <div class="head-in">
-    <div class="eyebrow">JLPT N5 · 形容詞</div>
-    <h1>形容<span class="tail-i">い</span>・形容<span class="tail-na">な</span></h1>
-    <p class="sub">日文形容詞分兩類，差別全在語尾如何變化。下方每個字都附活用軸與三個例句，每句標出使用到的文法點。點任何語尾或例句即可聽發音。</p>
-  </div>
-</header>
-
 <div id="ttsWarn" class="warn hide">此瀏覽器不支援日文語音朗讀，例句仍可正常閱讀。建議使用 Chrome、Edge 或 Safari。</div>
 
 <section class="compare">
@@ -348,6 +323,11 @@ footer{
     </div>
     <input id="q" class="search" type="search" placeholder="搜尋：漢字、假名、羅馬拼音或中文" aria-label="搜尋形容詞">
     <span class="count" id="count"></span>
+    <label class="size-pick">字體
+      <select id="exSize" title="例句字體大小">
+        <option value="0.85">小</option><option value="1" selected>中</option><option value="1.2">大</option><option value="1.45">超大</option>
+      </select>
+    </label>
   </div>
 </div>
 
@@ -695,12 +675,27 @@ function speak(text, btn){
   setTimeout(()=>synth.speak(u), 60);
 }
 /* 連續播放：整個形容詞的例句 */
-let seqBtn = null, seqTimer = null;
+let seqBtn = null, seqTimer = null, seqEl = null;
+// 連續播放時把正在唸的例句捲進畫面（已完整可見就不捲，避免抖動）
+function follow(el){
+  const r = el.getBoundingClientRect();
+  const bar = document.querySelector('.controls');
+  const top = bar ? Math.max(0, bar.getBoundingClientRect().bottom) : 0;
+  if(r.top >= top && r.bottom <= window.innerHeight) return;
+  const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  el.scrollIntoView({block:'center', behavior: smooth ? 'smooth' : 'auto'});
+}
+function markSeq(el){
+  if(seqEl){ const b = seqEl.querySelector('.say'); if(b) b.classList.remove('on') }
+  seqEl = el;
+  if(el){ const b = el.querySelector('.say'); if(b) b.classList.add('on') }
+}
 function stopSeq(){
+  markSeq(null);
   if(seqTimer){ clearTimeout(seqTimer); seqTimer = null }
   if(seqBtn){ seqBtn.classList.remove("on"); seqBtn.textContent = seqBtn.dataset.label; seqBtn = null }
 }
-function playAll(texts, btn){
+function playAll(items, btn){
   if(!synth){ document.getElementById("ttsWarn").classList.remove("hide"); return }
   const same = (seqBtn === btn);
   stopAll();                       // 內含 stopSeq，也會停掉單句播放
@@ -711,8 +706,11 @@ function playAll(texts, btn){
   let i = 0;
   const next = ()=>{
     if(seqBtn !== btn) return;      // 已被其他操作中斷
-    if(i >= texts.length){ stopSeq(); return }
-    const u = new SpeechSynthesisUtterance(texts[i++]);
+    if(i >= items.length){ stopSeq(); return }
+    const {text, el} = items[i++];
+    markSeq(el || null);
+    if(el) follow(el);
+    const u = new SpeechSynthesisUtterance(text);
     u.lang = "ja-JP";
     if(jaVoice) u.voice = jaVoice;
     u.rate = 0.85;
@@ -734,7 +732,8 @@ document.addEventListener('click', e=>{
   const all = e.target.closest('.allbtn');
   if(all){
     const arr = all.dataset.type === 'i' ? I_ADJ : NA_ADJ;
-    playAll(arr[+all.dataset.idx].ex.map(x=>x.jp), all);
+    const rows = all.closest('.card').querySelectorAll('.ex');
+    playAll(arr[+all.dataset.idx].ex.map((x, j)=>({text: x.jp, el: rows[j]})), all);
     return;
   }
   const t = e.target.closest('[data-say]');
@@ -784,6 +783,8 @@ function apply(){
   secI.style.display  = iLeft  ? '' : 'none';
   secNa.style.display = naLeft ? '' : 'none';
 
+  // 正在連播的卡片被篩掉時停止並清掉標示
+  if(seqBtn && seqBtn.closest('.card.hide')) stopAll();
   countEl.textContent = `顯示 ${shown} 個`;
   emptyEl.classList.toggle('hide', shown>0);
 }
@@ -795,6 +796,16 @@ tabs.forEach(t=>t.addEventListener('click',()=>{
   apply();
 }));
 qBox.addEventListener('input', apply);
+
+/* 例句字體大小（與其他頁共用 han-ex-size） */
+const exSize = document.getElementById('exSize');
+function applyExSize(v){ document.documentElement.style.setProperty('--ex-scale', v) }
+try{ const v = localStorage.getItem('han-ex-size'); if(v && [...exSize.options].some(o => o.value === v)) exSize.value = v }catch(e){}
+applyExSize(exSize.value);
+exSize.addEventListener('change', ()=>{
+  applyExSize(exSize.value);
+  try{ localStorage.setItem('han-ex-size', exSize.value) }catch(e){}
+});
 
 /* ─────────── 測驗 ─────────── */
 const TARGETS = ['修飾名詞','現在肯定','現在否定','過去肯定','過去否定'];

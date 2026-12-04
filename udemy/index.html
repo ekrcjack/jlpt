@@ -66,12 +66,14 @@ h1{font-size:1.6rem;color:#4a2d6b;letter-spacing:.02em}
 .mdtable td:first-child{text-align:left}
 
 .ecard{border:1px solid #f3e6d0;background:#fffaf2;border-radius:10px;padding:10px 13px;margin-bottom:8px}
-.ecard .en{color:#a67a2e;font-size:.83rem;font-style:italic}
-.ecard .jp{font-size:1.05rem;margin-top:5px;color:#3a2f1a}
+.ecard .en{color:#a67a2e;font-size:calc(.83rem * var(--ex-scale,1));font-style:italic}
+.ecard .jp{font-size:calc(1.05rem * var(--ex-scale,1));margin-top:5px;color:#3a2f1a}
 .ecard .jp ruby{ruby-position:over}
 .ecard .jp rt{font-size:.55em;color:#a67a2e}
-.ecard .zh{color:#5c6b7a;font-size:.85rem;margin-top:4px}
-.ecard .rj{color:#9a8f7d;font-size:.8rem;margin-top:3px;font-style:italic;letter-spacing:.01em}
+.ecard .zh{color:#5c6b7a;font-size:calc(.85rem * var(--ex-scale,1));margin-top:4px}
+.ecard .rj{color:#9a8f7d;font-size:calc(.8rem * var(--ex-scale,1));margin-top:3px;font-style:italic;letter-spacing:.01em}
+.ecard.reading{border-color:#c8892f;background:#fdeed4;box-shadow:0 0 0 2px rgba(200,137,47,.35)}
+#exSize{padding:2px 6px;border:1.5px solid #ddd0f0;border-radius:999px;font-size:.8rem;color:#4a2d6b;background:#fff;outline:none}
 .ecard .sp{margin-top:6px;border:none;background:#6b4c9a;color:#fff;border-radius:999px;
   padding:4px 12px;font-size:.78rem;cursor:pointer}
 .ecard .sp:hover{background:#573b80}
@@ -92,6 +94,10 @@ footer{text-align:center;font-size:.78rem;color:#a99bc0;margin-top:20px}
     <div class="rate">
       <label for="rate">朗讀速度</label>
       <input id="rate" type="range" min="0.5" max="1.3" step="0.1" value="0.85">
+      <label for="exSize" style="margin-left:10px">字體</label>
+      <select id="exSize" title="例句字體大小">
+        <option value="0.85">小</option><option value="1" selected>中</option><option value="1.2">大</option><option value="1.45">超大</option>
+      </select>
     </div>
   </header>
 
@@ -161,13 +167,31 @@ function speak(text){
   }
 }
 
+function clearReading(){
+  document.querySelectorAll('.ecard.reading').forEach(x=>x.classList.remove('reading'));
+}
+// 連續播放時標示並捲到正在唸的例句（已完整可見就不捲）
+function followCard(el){
+  clearReading();
+  if(!el || !el.isConnected) return;
+  el.classList.add('reading');
+  const r = el.getBoundingClientRect();
+  if(!r.height) return;
+  const vh = window.innerHeight || document.documentElement.clientHeight;
+  if(r.top >= 0 && r.bottom <= vh) return;
+  const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  el.scrollIntoView({block:'center', behavior: smooth ? 'smooth' : 'auto'});
+}
+
 function playNext(){
   if(playIndex >= playQueue.length){
     if(playBtnEl){ playBtnEl.textContent = '▶ 播放全部例句'; playBtnEl = null; }
+    clearReading();
     return;
   }
-  const text = playQueue[playIndex];
-  speakOne(text, function(){
+  const item = playQueue[playIndex];
+  followCard(item.el);
+  speakOne(item.text, function(){
     playIndex++;
     if(playIndex >= playQueue.length){ playNext(); return; }
     setTimeout(playNext, 500); // 句間間隔 0.5 秒
@@ -178,6 +202,7 @@ function stopPlayback(){
   playQueue = [];
   playIndex = 0;
   if(playBtnEl){ playBtnEl.textContent = '▶ 播放全部例句'; playBtnEl = null; }
+  clearReading();
 }
 
 function playAllExamples(num, btn){
@@ -190,7 +215,7 @@ function playAllExamples(num, btn){
   const chapterEl = document.querySelector('.chapter[data-num="'+num+'"]');
   if(!chapterEl) return;
   const jps = [...chapterEl.querySelectorAll('.ecard [data-act="ex"]')]
-               .map(b=>b.dataset.say).filter(Boolean);
+               .filter(b=>b.dataset.say).map(b=>({text:b.dataset.say, el:b.closest('.ecard')}));
   if(!jps.length){ alert('本課沒有例句可播放'); return; }
   speechSynthesis.cancel();
   playQueue = jps;
@@ -307,6 +332,7 @@ function renderSentenceChapter(c){
 let currentTab = TABS[0].key;
 
 function renderTab(key){
+  if(playBtnEl){ speechSynthesis.cancel(); stopPlayback(); }
   currentTab = key;
   document.getElementById('tabselect').value = key;
   const list = DATA[key] || [];
@@ -336,6 +362,7 @@ document.getElementById('chapterselect').addEventListener('change', function(){
 });
 
 function applySearch(){
+  clearReading();
   const kw = document.getElementById('q').value.trim();
   document.querySelectorAll('.chapter').forEach(ch=>{
     if(!kw){ ch.classList.remove('hide'); ch.querySelectorAll('.vcard,.gcard,.ecard').forEach(x=>x.classList.remove('hide')); return; }
@@ -368,6 +395,15 @@ document.getElementById('content').addEventListener('click', function(ev){
 });
 
 renderTab(TABS[0].key);
+
+const exSize = document.getElementById('exSize');
+function applyExSize(v){ document.documentElement.style.setProperty('--ex-scale', v); }
+try { const v = localStorage.getItem('han-ex-size'); if (v && [...exSize.options].some(o => o.value === v)) exSize.value = v; } catch (e) {}
+applyExSize(exSize.value);
+exSize.addEventListener('change', function(){
+  applyExSize(exSize.value);
+  try { localStorage.setItem('han-ex-size', exSize.value); } catch (e) {}
+});
 </script>
 </body>
 </html>

@@ -122,16 +122,22 @@
     background:var(--paper-2); border-left:3px solid var(--accent);
     border-radius:0 8px 8px 0; margin-top:8px; margin-bottom:8px;
   }
-  .exj{display:block; font-weight:600; font-size:1.05em;}
+  .exj{display:block; font-weight:600; font-size:calc(1.05em * var(--ex-scale,1));}
   .exj::before{
     content:attr(data-tag); display:inline-block; vertical-align:.15em; margin-right:8px;
     font-size:.68em; font-weight:600; color:#fff; background:var(--accent);
     border-radius:5px; padding:1px 7px; white-space:nowrap;
   }
   .exk,.exr,.exz{padding-left:0;}
-  .exk{display:block; color:var(--muted); font-size:.9em;}
-  .exr{display:block; color:var(--accent); font-style:italic; font-size:.9em;}
-  .exz{display:inline-block; color:var(--zh); font-size:.95em; margin-top:2px;}
+  .exk{display:block; color:var(--muted); font-size:calc(.9em * var(--ex-scale,1));}
+  .exr{display:block; color:var(--accent); font-style:italic; font-size:calc(.9em * var(--ex-scale,1));}
+  .exz{display:inline-block; color:var(--zh); font-size:calc(.95em * var(--ex-scale,1)); margin-top:2px;}
+  li.reading:has(> .exj){background:#dfe5f0; box-shadow:0 0 0 2px var(--accent-soft), inset 0 0 0 1px var(--accent);}
+  .size-pick{margin-left:auto; flex:0 0 auto; display:flex; align-items:center; gap:6px; font-size:12px; color:var(--muted); white-space:nowrap;}
+  .size-pick select{
+    border:1px solid var(--line); background:var(--paper-2); color:var(--ink);
+    border-radius:8px; padding:3px 6px; font:inherit; font-size:12px; cursor:pointer;
+  }
   .say-btn{
     display:inline-flex; align-items:center; justify-content:center;
     vertical-align:middle; margin-left:8px; width:24px; height:24px; padding:0;
@@ -195,6 +201,11 @@
 <header class="topbar">
   <button class="hamb" id="hamb" aria-label="開啟目錄">☰</button>
   <div class="tb-title" id="tbTitle">JLPT N5 完整學習筆記<small id="tbSub">首頁</small></div>
+  <label class="size-pick">字體
+    <select id="exSize" title="例句字體大小">
+      <option value="0.85">小</option><option value="1" selected>中</option><option value="1.2">大</option><option value="1.45">超大</option>
+    </select>
+  </label>
 </header>
 
 <aside class="drawer" id="drawer">
@@ -8802,6 +8813,7 @@ function syncDesktop(){ if(isDesktop()){ drawer.classList.add("open"); scrim.cla
 matchMedia("(min-width:1100px)").addEventListener("change", syncDesktop); syncDesktop();
 
 function show(ch, targetId){
+  if(window.stopSpeech) window.stopSpeech();   // 切換章節時停止連播並清除標示
   current=ch;
   document.querySelectorAll(".panel").forEach(p=> p.hidden = p.dataset.panel!==String(ch));
   document.querySelectorAll(".navgroup").forEach(g=>{
@@ -8877,6 +8889,23 @@ show("home");
     speechSynthesis.cancel();
     document.querySelectorAll(".say-btn.playing, .play-sec.playing")
       .forEach(b=> b.classList.remove("playing"));
+    clearReading();
+  }
+  window.stopSpeech = stopAll;
+  function clearReading(){
+    document.querySelectorAll("li.reading").forEach(x=> x.classList.remove("reading"));
+  }
+  // 整節連播時標示並捲到正在唸的例句（已完整可見就不捲）
+  function follow(li){
+    clearReading();
+    if(!li) return;
+    li.classList.add("reading");
+    const r = li.getBoundingClientRect();
+    const tb = document.querySelector(".topbar");
+    const topLimit = tb ? tb.getBoundingClientRect().bottom : 0;
+    if(r.top >= topLimit && r.bottom <= window.innerHeight) return;
+    const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    li.scrollIntoView({block:"center", behavior: smooth ? "smooth" : "auto"});
   }
   function makeUtter(text){
     const u = new SpeechSynthesisUtterance(text);
@@ -8912,7 +8941,7 @@ show("home");
     while(el && el.tagName !== "H2"){
       el.querySelectorAll(".exj").forEach(x=>{
         const t = x.textContent.trim();
-        if(t) texts.push(t);
+        if(t) texts.push({text:t, el:x.closest("li")});
       });
       el = el.nextElementSibling;
     }
@@ -8922,10 +8951,12 @@ show("home");
     let i = 0;
     (function next(){
       if(myRun !== runId){ return; }          // 已被其他播放取消
-      if(i >= texts.length){ btn.classList.remove("playing"); return; }
-      const u = makeUtter(texts[i++]);
+      if(i >= texts.length){ btn.classList.remove("playing"); clearReading(); return; }
+      const item = texts[i++];
+      follow(item.el);
+      const u = makeUtter(item.text);
       u.onend = next;
-      u.onerror = ()=>{ if(myRun===runId) btn.classList.remove("playing"); };
+      u.onerror = ()=>{ if(myRun===runId){ btn.classList.remove("playing"); clearReading(); } };
       speechSynthesis.speak(u);
     })();
   }
@@ -8935,6 +8966,18 @@ show("home");
     if(sec){ speakSection(sec); return; }
     const one = e.target.closest(".say-btn");
     if(one){ speakOne(one); return; }
+  });
+})();
+
+/* ---- 例句字體大小（與其他頁共用 han-ex-size 設定） ---- */
+(function(){
+  const exSize = $("exSize");
+  function applyExSize(v){ document.documentElement.style.setProperty("--ex-scale", v); }
+  try { const v = localStorage.getItem("han-ex-size"); if(v && [...exSize.options].some(o=>o.value===v)) exSize.value = v; } catch(e){}
+  applyExSize(exSize.value);
+  exSize.addEventListener("change", ()=>{
+    applyExSize(exSize.value);
+    try { localStorage.setItem("han-ex-size", exSize.value); } catch(e){}
   });
 })();
 </script>

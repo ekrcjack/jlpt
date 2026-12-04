@@ -41,6 +41,14 @@ header.top{
 .rate{display:flex;align-items:center;gap:8px;margin:6px 0 2px;color:var(--sub);font-size:.8rem}
 .rate input{flex:1;max-width:260px;accent-color:var(--accent)}
 .rate span{min-width:3.2em;font-variant-numeric:tabular-nums}
+/* 語速列：右邊放例句字體大小 */
+.rate-row{display:flex;align-items:center;gap:12px}
+.rate-row .rate{flex:1;min-width:0}
+.size-pick{margin-left:auto;flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;
+  color:var(--sub);font-size:.8rem;font-weight:600;white-space:nowrap}
+.size-pick select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);
+  border-radius:999px;padding:3px 8px;cursor:pointer}
+.size-pick select:hover,.size-pick select:focus{border-color:var(--accent)}
 .grp-toggle{display:inline-flex;align-items:center;gap:5px;color:var(--sub);font-size:.8rem;cursor:pointer;user-select:none}
 .grp-toggle input{accent-color:var(--accent);width:16px;height:16px;margin:0}
 .toolbar{max-width:1080px;margin:0 auto;padding:10px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -91,9 +99,9 @@ main{max-width:1080px;margin:0 auto;padding:8px 16px 80px}
 .mean b{color:var(--accent);font-weight:600}
 .ex{margin-top:2px;padding:9px 11px;background:var(--paper);border-radius:10px;border:1px solid var(--line)}
 .ex-line{display:flex;align-items:flex-start;gap:8px}
-.ex-ja{flex:1;font-family:"Noto Serif JP",serif;font-size:1.02rem;font-weight:600}
-.ex-kana{color:var(--sub);font-size:.82rem;margin-top:2px}
-.ex-zh{color:var(--sub);font-size:.85rem;margin-top:1px}
+.ex-ja{flex:1;font-family:"Noto Serif JP",serif;font-size:calc(1.02rem * var(--ex-scale,1));font-weight:600}
+.ex-kana{color:var(--sub);font-size:calc(.82rem * var(--ex-scale,1));margin-top:2px}
+.ex-zh{color:var(--sub);font-size:calc(.85rem * var(--ex-scale,1));margin-top:1px}
 .say{appearance:none;flex:none;cursor:pointer;width:30px;height:30px;border-radius:50%;
   border:1px solid var(--accent);color:var(--accent);background:#fff;font-size:.8rem;line-height:1;
   display:inline-flex;align-items:center;justify-content:center;transition:.15s}
@@ -178,7 +186,14 @@ footer{max-width:1080px;margin:0 auto;padding:16px;color:var(--sub);font-size:.7
       <button class="tab" data-ch="kana">50音</button>
       <button class="tab" data-ch="kana50">50</button>
     </div>
-    <label class="rate">語速 <input type="range" id="rate" min="0.3" max="1.1" step="0.05" value="0.9"><span id="rateVal">0.90x</span></label>
+    <div class="rate-row">
+      <label class="rate">語速 <input type="range" id="rate" min="0.3" max="1.1" step="0.05" value="0.9"><span id="rateVal">0.90x</span></label>
+      <label class="size-pick">字體
+        <select id="exSize" title="例句字體大小">
+          <option value="0.85">小</option><option value="1" selected>中</option><option value="1.2">大</option><option value="1.45">超大</option>
+        </select>
+      </label>
+    </div>
   </div>
   <nav class="chipnav" id="chipnav"></nav>
 </header>
@@ -468,6 +483,16 @@ rateInput.addEventListener('input', ()=>{
   try{ localStorage.setItem(RATE_KEY, String(speechRate)); }catch(e){}
 });
 syncRate();
+
+/* 例句字體大小（與其他 app 共用 han-ex-size） */
+const exSize = document.getElementById('exSize');
+function applyExSize(v){ document.documentElement.style.setProperty('--ex-scale', v); }
+try{ const v = localStorage.getItem('han-ex-size'); if(v && [...exSize.options].some(o=>o.value===v)) exSize.value = v; }catch(e){}
+applyExSize(exSize.value);
+exSize.addEventListener('change', ()=>{
+  applyExSize(exSize.value);
+  try{ localStorage.setItem('han-ex-size', exSize.value); }catch(e){}
+});
 
 let runId = 0;
 function stopAll(){

@@ -258,23 +258,23 @@
     color: #fff;
   }
   .card .en {
-    font-size: 13px;
+    font-size: calc(13px * var(--ex-scale,1));
     color: var(--sub);
     margin-bottom: 4px;
   }
   .card .jp {
-    font-size: 20px;
+    font-size: calc(20px * var(--ex-scale,1));
     margin-bottom: 4px;
     line-height: 1.6;
     word-break: break-word;
   }
   .card .rm {
-    font-size: 13px;
+    font-size: calc(13px * var(--ex-scale,1));
     color: var(--accent);
     font-style: italic;
   }
   .card .cn {
-    font-size: 14px;
+    font-size: calc(14px * var(--ex-scale,1));
     color: var(--ink);
     margin-top: 4px;
   }
@@ -333,8 +333,20 @@
   .fl-ta { background: #2f6fb0; }
   .fl-tn { background: #7a5aa8; }
   .fbody { flex: 1; min-width: 0; }
-  .fbody .jp { font-size: 18px; margin-bottom: 2px; }
-  .fbody .cn { margin-top: 2px; font-size: 13px; color: var(--sub); }
+  .fbody .jp { font-size: calc(18px * var(--ex-scale,1)); margin-bottom: 2px; }
+  .fbody .cn { margin-top: 2px; font-size: calc(13px * var(--ex-scale,1)); color: var(--sub); }
+  .card.reading { border-color: var(--accent); background: #fbeee6; box-shadow: 0 0 0 2px rgba(176, 73, 47, 0.25); }
+  .frow.reading { background: #fbeee6; border-radius: 6px; }
+  #exSize {
+    flex-shrink: 0;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    color: var(--sub);
+    border-radius: 12px;
+    padding: 2px 6px;
+    font-size: 12px;
+    cursor: pointer;
+  }
   .fcard .say-btn {
     position: static;
     flex-shrink: 0;
@@ -410,8 +422,8 @@
 
   @media (max-width: 480px) {
     .lesson-head h2 { font-size: 15px; }
-    .card .jp { font-size: 18px; }
-    .fbody .jp { font-size: 17px; }
+    .card .jp { font-size: calc(18px * var(--ex-scale,1)); }
+    .fbody .jp { font-size: calc(17px * var(--ex-scale,1)); }
     .flabel { width: 52px; font-size: 10.5px; }
   }
 </style>
@@ -423,6 +435,10 @@
       <input id="speed" type="range" min="0.2" max="1.2" step="0.05" value="1" aria-label="朗讀速度">
       <span id="speedval">1.00x</span>
       <button id="speedreset" type="button">重設</button>
+      <span class="speed-label">字體</span>
+      <select id="exSize" title="例句字體大小" aria-label="例句字體大小">
+        <option value="0.85">小</option><option value="1" selected>中</option><option value="1.2">大</option><option value="1.45">超大</option>
+      </select>
     </div>
     <div id="navrow">
       <button id="navbtn" type="button" aria-expanded="false" aria-controls="navpanel">
@@ -18275,8 +18291,30 @@
     btn.classList.remove('playing');
   }
 
+  function clearReading() {
+    var on = document.querySelectorAll('.reading');
+    for (var i = 0; i < on.length; i++) on[i].classList.remove('reading');
+  }
+
+  // 連續播放時標示並捲到正在唸的例句（已完整可見就不捲）
+  function followSentence(idx) {
+    clearReading();
+    var sb = document.querySelector('.say-btn[data-idx="' + idx + '"]');
+    var el = sb && sb.closest('.frow, .card');
+    if (!el) return;
+    el.classList.add('reading');
+    var r = el.getBoundingClientRect();
+    var bar = document.getElementById('crumbbar');
+    var topLimit = bar ? bar.getBoundingClientRect().bottom : 0;
+    var vh = window.innerHeight || document.documentElement.clientHeight;
+    if (r.top >= topLimit && r.bottom <= vh) return;
+    var smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el.scrollIntoView({ block: 'center', behavior: smooth ? 'smooth' : 'auto' });
+  }
+
   function stopPlayback() {
     speechSynthesis.cancel();
+    clearReading();
     if (currentPlayback) currentPlayback.cancelled = true;
     var playing = document.querySelectorAll('.playing');
     for (var i = 0; i < playing.length; i++) {
@@ -18285,7 +18323,7 @@
     currentPlayback = null;
   }
 
-  async function playList(sentences, btn) {
+  async function playList(sentences, btn, start) {
     stopPlayback();
     if (!sentences.length) return;
 
@@ -18296,12 +18334,14 @@
 
     for (var i = 0; i < sentences.length; i++) {
       if (playback.cancelled) break;
+      if (sentences.length > 1 && start != null) followSentence(start + i);
       await speakOne(sentences[i]);
       if (playback.cancelled || i === sentences.length - 1) break;
       await wait(500);
     }
 
     if (currentPlayback === playback) {
+      clearReading();
       resetBtn(btn);
       currentPlayback = null;
     }
@@ -18323,7 +18363,19 @@
       stopPlayback();
       return;
     }
-    playList(sentencesFor(btn), btn);
+    playList(sentencesFor(btn), btn, btn.dataset.range ? parseInt(btn.dataset.range.split('-')[0], 10) : null);
+  });
+
+  var exSize = document.getElementById('exSize');
+  function applyExSize(v) { document.documentElement.style.setProperty('--ex-scale', v); }
+  try {
+    var savedEx = localStorage.getItem('han-ex-size');
+    if (savedEx && Array.prototype.some.call(exSize.options, function (o) { return o.value === savedEx; })) exSize.value = savedEx;
+  } catch (e) {}
+  applyExSize(exSize.value);
+  exSize.addEventListener('change', function () {
+    applyExSize(exSize.value);
+    try { localStorage.setItem('han-ex-size', exSize.value); } catch (e) {}
   });
 
   if (speechSynthesis.onvoiceschanged !== undefined) {

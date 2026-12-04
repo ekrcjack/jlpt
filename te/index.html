@@ -26,38 +26,20 @@
     }
 
     header {
-      text-align: center;
+      text-align: left;
       background: #fff;
       border-radius: 18px;
-      padding: 24px 16px;
+      padding: 12px 14px;
       box-shadow: 0 6px 22px rgba(107, 76, 154, .10);
-      margin-bottom: 18px
-    }
-
-    h1 {
-      font-size: 1.8rem;
-      color: #4a2d6b;
-      letter-spacing: .03em
-    }
-
-    .sub {
-      color: #8b6ba8;
-      font-size: .92rem;
-      margin-top: 5px
-    }
-
-    .stat {
-      font-size: .85rem;
-      color: #7a6a90;
-      margin-top: 8px
+      margin-bottom: 14px
     }
 
     .toolbar {
       display: flex;
       gap: 7px;
-      justify-content: center;
-      flex-wrap: wrap;
-      margin-top: 16px
+      justify-content: flex-start;
+      align-items: center;
+      flex-wrap: wrap
     }
 
     .tb {
@@ -85,13 +67,39 @@
       color: #7a6a90;
       display: flex;
       align-items: center;
-      gap: 5px
+      gap: 8px;
+      margin-top: 8px
+    }
+
+    .rate input {
+      flex: 1;
+      min-width: 0
+    }
+
+    .size-pick {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: .88rem;
+      color: #6b4c9a;
+      background: #fff;
+      border: 1.5px solid #d7c8ea;
+      border-radius: 999px;
+      padding: 4px 6px 4px 14px
+    }
+
+    .size-pick select {
+      font: inherit;
+      color: #6b4c9a;
+      background: transparent;
+      border: none;
+      outline: none;
+      cursor: pointer
     }
 
     #q {
       width: 100%;
-      max-width: 420px;
-      margin: 14px auto 0;
+      margin: 8px 0 0;
       display: block;
       padding: 10px 14px;
       border: 1.5px solid #ddd0f0;
@@ -107,9 +115,9 @@
     .filters {
       display: flex;
       gap: 6px;
-      justify-content: center;
+      justify-content: flex-start;
       flex-wrap: wrap;
-      margin-top: 12px
+      margin-top: 10px
     }
 
     .f {
@@ -207,6 +215,10 @@
       display: none
     }
 
+    .card.reading {
+      border: 1.5px solid #6b4c9a
+    }
+
     .row1 {
       display: flex;
       align-items: baseline;
@@ -260,12 +272,16 @@
     }
 
     .exjp {
-      font-size: 1rem
+      font-size: calc(1rem * var(--ex-scale, 1))
+    }
+
+    .ex .kana {
+      font-size: calc(.71rem * var(--ex-scale, 1))
     }
 
     .exzh {
       color: #1a6fc4;
-      font-size: .88rem;
+      font-size: calc(.88rem * var(--ex-scale, 1));
       margin-top: 2px
     }
 
@@ -409,10 +425,6 @@
     }
 
     @media(max-width:520px) {
-      h1 {
-        font-size: 1.45rem
-      }
-
       .zh {
         margin-left: 0;
         width: 100%
@@ -482,18 +494,20 @@
   <div class="wrap">
 
     <header>
-      <h1>て形の変化規則</h1>
-      <div class="sub">動詞（三類・二類・一類）＋ 形容詞・名詞 完全對照 ｜ 例句 ＋ 發音</div>
-      <div class="stat" id="stat"></div>
       <div class="toolbar">
         <button class="tb" onclick="playAll()">▶ 連續朗讀（目前顯示）</button>
         <button class="tb alt" onclick="stopAll()">■ 停止</button>
         <button class="tb alt" onclick="toggleAns()">顯示／隱藏答案</button>
-        <label class="rate">語速
-          <input type="range" id="rate" min="0.5" max="1.2" step="0.05" value="0.85">
-          <span id="rateVal">0.85</span>
+        <label class="size-pick">字體
+          <select id="exSize" title="例句字體大小">
+            <option value="0.85">小</option><option value="1" selected>中</option><option value="1.2">大</option><option value="1.45">超大</option>
+          </select>
         </label>
       </div>
+      <label class="rate">語速
+        <input type="range" id="rate" min="0.5" max="1.2" step="0.05" value="0.85">
+        <span id="rateVal">0.85</span>
+      </label>
       <input id="q" placeholder="🔍 搜尋：漢字／假名／中文（例：のむ、喝、高い、学生）">
       <div class="filters" id="filters"></div>
     </header>
@@ -1365,15 +1379,30 @@
       u.onerror = () => { if (btn) btn.classList.remove('playing'); if (cb) cb() };
       setTimeout(() => speechSynthesis.speak(u), 80);
     }
-    function spk(t, ev) { playing = false; queue = []; resetCardBtn(); say(t, ev ? ev.currentTarget : null) }
+    function spk(t, ev) { playing = false; queue = []; resetCardBtn(); clearReading(); say(t, ev ? ev.currentTarget : null) }
+    // 連續朗讀時標示並捲到正在唸的卡片（已完整可見就不捲）
+    function clearReading() { document.querySelectorAll('.card.reading').forEach(c => c.classList.remove('reading')) }
+    function follow(el) {
+      if (el.classList.contains('reading')) return;
+      clearReading(); el.classList.add('reading');
+      const r = el.getBoundingClientRect();
+      if (r.top >= 0 && r.bottom <= window.innerHeight) return;
+      const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      el.scrollIntoView({ block: 'center', behavior: smooth ? 'smooth' : 'auto' });
+    }
     function playAll() {
-      queue = [];
+      stopAll(); queue = [];
       document.querySelectorAll('.card:not(.hide)').forEach(c => {
-        queue.push(c.dataset.v + '、' + c.dataset.t); queue.push(c.dataset.ej);
+        queue.push({ t: c.dataset.v + '、' + c.dataset.t, el: c }); queue.push({ t: c.dataset.ej, el: c });
       });
       playing = true; next();
     }
-    function next() { if (!playing || !queue.length) { playing = false; resetCardBtn(); return } say(queue.shift(), null, next) }
+    function next() {
+      if (!playing || !queue.length) { playing = false; resetCardBtn(); clearReading(); return }
+      const it = queue.shift();
+      if (typeof it === 'string') { say(it, null, next); return }
+      follow(it.el); say(it.t, null, next);
+    }
     let cardBtn = null;
     function resetCardBtn() {
       if (cardBtn) { cardBtn.classList.remove('playing'); cardBtn.textContent = '▶ 全部'; cardBtn = null }
@@ -1388,7 +1417,7 @@
       playing = true; next();
     }
     function stopAll() {
-      playing = false; queue = []; resetCardBtn(); speechSynthesis.cancel();
+      playing = false; queue = []; resetCardBtn(); clearReading(); speechSynthesis.cancel();
       document.querySelectorAll('.sp.playing').forEach(b => b.classList.remove('playing'))
     }
 
@@ -1454,9 +1483,16 @@
     const CID = { s3: 'c3', s2: 'c2', s1: 'c1', sx: 'cx', sa: 'ca', sn: 'cn' };
     KEYS.forEach(k => document.getElementById(CID[k]).textContent = N[k] + ' 個');
     document.getElementById('cq').textContent = QUIZ.length + ' 題';
-    const nVerb = N.s3 + N.s2 + N.s1 + N.sx, total = nVerb + N.sa + N.sn;
-    document.getElementById('stat').textContent =
-      '動詞 ' + nVerb + ' ・ 形容詞 ' + N.sa + ' ・ 名詞 ' + N.sn + '　共 ' + total + ' 條 ・ ' + total + ' 句例句 ・ ' + QUIZ.length + ' 題練習';
+
+    /* 例句字體大小（與其他頁共用 han-ex-size） */
+    const exSize = document.getElementById('exSize');
+    function applyExSize(v) { document.documentElement.style.setProperty('--ex-scale', v) }
+    try { const v = localStorage.getItem('han-ex-size'); if (v && [...exSize.options].some(o => o.value === v)) exSize.value = v } catch (e) { }
+    applyExSize(exSize.value);
+    exSize.addEventListener('change', () => {
+      applyExSize(exSize.value);
+      try { localStorage.setItem('han-ex-size', exSize.value) } catch (e) { }
+    });
 
     /* 篩選 ＋ 搜尋 */
     const GROUPS = [['all', '全部'], ['s3', '三類'], ['s2', '二類'], ['s1', '一類'], ['sx', '特例'], ['sa', '形容詞'], ['sn', '名詞']];
@@ -1470,6 +1506,7 @@
     });
     document.getElementById('q').oninput = apply;
     function apply() {
+      if (playing) stopAll();                 // 篩選改變：停止連續朗讀並清掉標示
       const kw = document.getElementById('q').value.trim().toLowerCase();
       KEYS.forEach(k => {
         const sec = document.getElementById(k);

@@ -560,6 +560,7 @@
       if (job.cancelled) break;
       var cell = document.querySelector('.cell[data-idx="' + indices[i] + '"]');
       if (cell && cell !== btn) cell.classList.add('playing');
+      if (cell && indices.length > 1) follow(cell);
       await speakOne(ALL[indices[i]]);
       if (cell && cell !== btn) cell.classList.remove('playing');
       if (job.cancelled || i === indices.length - 1) break;
@@ -570,6 +571,15 @@
       stopbtn.classList.remove('on');
       current = null;
     }
+  }
+
+  // 連續播放時把正在唸的格子捲到畫面中央（已完整可見就不捲）
+  function follow(el) {
+    var r = el.getBoundingClientRect();
+    var vh = window.innerHeight || document.documentElement.clientHeight;
+    if (r.top >= 0 && r.bottom <= vh) return;
+    var smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el.scrollIntoView({ block: 'center', behavior: smooth ? 'smooth' : 'auto' });
   }
 
   function range(a, b) {

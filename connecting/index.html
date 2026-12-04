@@ -14,6 +14,11 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC","Noto Sans JP",
 .controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:14px}
 button.f{padding:8px 13px;border:2px solid #fff;border-radius:20px;background:rgba(255,255,255,.15);color:#fff;font-size:13px;font-weight:600;cursor:pointer}
 button.f.active{background:#fff;color:#667eea}
+#ctrl{display:contents}
+.size-pick{display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 13px;border:2px solid #fff;border-radius:20px;
+  background:rgba(255,255,255,.15);color:#fff;font-size:13px;font-weight:600}
+.size-pick select{font:inherit;font-weight:600;color:#fff;background:transparent;border:none;outline:none;cursor:pointer}
+.size-pick option{color:#333}
 .card{background:#fff;border-radius:14px;padding:18px;margin-bottom:14px;box-shadow:0 4px 10px rgba(0,0,0,.12)}
 .card.hidden{display:none}
 .top{display:flex;align-items:center;gap:12px;border-bottom:2px solid #f0f0f5;padding-bottom:12px;margin-bottom:14px;flex-wrap:wrap}
@@ -27,8 +32,9 @@ button.f.active{background:#fff;color:#667eea}
 .core .t{font-weight:700;color:#4553c4;margin-bottom:5px;font-size:12px}
 .core .pat{font-family:"Noto Sans JP",monospace;background:#fff;border-radius:5px;padding:3px 7px;display:inline-block;margin:3px 0;color:#333;border:1px solid #e0e3f5}
 .ex{background:#fafbff;border-left:4px solid #667eea;border-radius:0 8px 8px 0;padding:12px;margin-bottom:10px}
+.ex.reading{background:#eef0ff}
 .exhead{display:flex;align-items:flex-start;gap:10px;margin-bottom:6px}
-.exjp{font-size:15px;line-height:1.7;flex:1}
+.exjp{font-size:calc(15px * var(--ex-scale,1));line-height:1.7;flex:1}
 .exjp .hl{color:#d81b60;font-weight:700}
 .spk{background:#667eea;color:#fff;border:none;border-radius:50%;width:30px;height:30px;font-size:14px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center}
 .spk:hover{background:#764ba2}
@@ -38,9 +44,9 @@ button.f.active{background:#fff;color:#667eea}
 .spkall:hover{background:#f0f2ff}
 .spkall.playing{background:#667eea;border-color:#667eea;color:#fff}
 @keyframes p{50%{transform:scale(1.15)}}
-.exkana{font-size:13px;color:#777;margin-bottom:4px;line-height:1.5}
-.exrm{font-size:12px;color:#667eea;font-style:italic;margin-bottom:4px;line-height:1.5}
-.exzh{font-size:13px;color:#555;margin-bottom:8px}
+.exkana{font-size:calc(13px * var(--ex-scale,1));color:#777;margin-bottom:4px;line-height:1.5}
+.exrm{font-size:calc(12px * var(--ex-scale,1));color:#667eea;font-style:italic;margin-bottom:4px;line-height:1.5}
+.exzh{font-size:calc(13px * var(--ex-scale,1));color:#555;margin-bottom:8px}
 .gram{background:#fff8e7;border-left:3px solid #ffa726;border-radius:5px;padding:10px;font-size:12.5px;line-height:1.8;color:#4a4a4a}
 .gram .gt{font-weight:700;color:#e65100;font-size:11.5px;margin-bottom:4px}
 .gram code{background:#fff;padding:1px 5px;border-radius:4px;border:1px solid #ffe0b2;font-family:"Noto Sans JP",monospace}
@@ -73,7 +79,13 @@ button.f.active{background:#fff;color:#667eea}
 <h1>🇯🇵 日文連結詞 15 個</h1>
 <p>羅馬拼音例句 ・ 🔊 發音 ・ 中文文法解析（JLPT N5〜N4）</p>
 </div>
-<div class="controls" id="ctrl"></div>
+<div class="controls"><div id="ctrl"></div>
+<label class="size-pick">字體
+<select id="exSize" title="例句字體大小">
+<option value="0.85">小</option><option value="1" selected>中</option><option value="1.2">大</option><option value="1.45">超大</option>
+</select>
+</label>
+</div>
 <div id="cards"></div>
 <div class="stats" id="stats"></div>
 </div>
@@ -126,11 +138,12 @@ function _cancelAll(){
 }
 
 /* 依序唸完 texts（每個元素會再自動分段），元素之間空 gap 毫秒 */
-function _speakItems(texts, my, gap, done){
+function _speakItems(texts, my, gap, done, onItem){
   let ti=0;
   const nextItem=()=>{
     if(my!==_seq)return;                            // 已被新的播放或停止取代
     if(ti>=texts.length){if(done)done();return}
+    if(onItem)onItem(ti);
     const segs=splitJa(texts[ti++]);
     let si=0;
     const step=()=>{
@@ -172,8 +185,16 @@ function speak(t,btn){
 
 /* 連續播放：連結詞本身 → 該詞的全部例句 */
 let seqBtn=null;
+// 連續播放時把正在唸的例句捲進畫面（已完整可見就不捲，避免抖動）
+function follow(el){
+  const r=el.getBoundingClientRect();
+  if(r.top>=0&&r.bottom<=window.innerHeight)return;
+  const smooth=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  el.scrollIntoView({block:'center',behavior:smooth?'smooth':'auto'});
+}
 function stopSeq(){
   _cancelAll();
+  document.querySelectorAll('.ex.reading').forEach(x=>{x.classList.remove('reading');const b=x.querySelector('.spk');if(b)b.classList.remove('playing')});
   if(seqBtn){seqBtn.classList.remove('playing');seqBtn.textContent='▶ 全部播放';seqBtn=null}
 }
 function playCard(btn){
@@ -183,12 +204,21 @@ function playCard(btn){
   document.querySelectorAll('.spk.playing').forEach(b=>b.classList.remove('playing'));
   if(same)return;                                   // 再按一次＝停止
   const card=btn.closest('.card');
-  const texts=[btn.dataset.word,...[...card.querySelectorAll('.exjp')].map(el=>el.innerText)];
+  const exEls=[...card.querySelectorAll('.ex')];
+  const texts=[btn.dataset.word,...exEls.map(ex=>ex.querySelector('.exjp').innerText)];
   seqBtn=btn;btn.classList.add('playing');btn.textContent='■ 停止播放';
   const my=_seq;
   _timer=setTimeout(()=>{
     _timer=null;
-    _speakItems(texts,my,320,()=>{if(my===_seq)stopSeq()});
+    _speakItems(texts,my,320,()=>{if(my===_seq)stopSeq()},i=>{
+      // 第 0 項是連結詞本身；之後依序是各例句：標示並捲到正在唸的例句
+      exEls.forEach(x=>{x.classList.remove('reading');const b=x.querySelector('.spk');if(b)b.classList.remove('playing')});
+      const ex=exEls[i-1];
+      if(!ex)return;
+      ex.classList.add('reading');
+      const b=ex.querySelector('.spk');if(b)b.classList.add('playing');
+      follow(ex);
+    });
   },80);
 }
 
@@ -517,6 +547,16 @@ function stats(){
   document.getElementById('stats').textContent=`顯示 ${v} / ${W.length} 個連結詞`;
 }
 render();buildCtrl();stats();
+
+/* 例句字體大小（與其他頁共用 han-ex-size） */
+const exSize=document.getElementById('exSize');
+function applyExSize(v){document.documentElement.style.setProperty('--ex-scale',v)}
+try{const v=localStorage.getItem('han-ex-size');if(v&&[...exSize.options].some(o=>o.value===v))exSize.value=v}catch(e){}
+applyExSize(exSize.value);
+exSize.addEventListener('change',()=>{
+  applyExSize(exSize.value);
+  try{localStorage.setItem('han-ex-size',exSize.value)}catch(e){}
+});
 if('speechSynthesis' in window)speechSynthesis.getVoices();
 </script>
 

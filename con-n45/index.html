@@ -25,6 +25,7 @@ input[type=search]{flex:1;min-width:110px}
 #jump{flex:1 1 180px;min-width:0;text-overflow:ellipsis}
 #lvl{min-width:0}
 .rate{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--sub)}.rate input{width:78px}
+.size-pick{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--sub)}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:18px;box-shadow:var(--shadow)}
 .card h2{font-size:17px;margin:0 0 2px;font-weight:600;display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 .no{color:var(--accent2);font-variant-numeric:tabular-nums}
@@ -38,15 +39,15 @@ input[type=search]{flex:1;min-width:110px}
 margin-top:9px;text-align:center;line-height:1.5}
 .turn.b .sp{background:var(--accent2)}
 .turn.narr .sp{display:none}
-.line{flex:1;font-size:18px;line-height:2.45;background:var(--soft1);border-radius:12px;padding:6px 12px}
+.line{flex:1;font-size:calc(18px * var(--ex-scale,1));line-height:2.45;background:var(--soft1);border-radius:12px;padding:6px 12px}
 .turn.b .line{background:var(--soft2)}
-.turn.narr .line{background:transparent;color:var(--sub);font-size:15px;font-style:italic}
+.turn.narr .line{background:transparent;color:var(--sub);font-size:calc(15px * var(--ex-scale,1));font-style:italic}
 .s{cursor:pointer;border-radius:4px;transition:background .15s}
 .s:hover{background:rgba(0,0,0,.06)}
 .s.playing{background:#ffe9a8;box-shadow:0 0 0 2px #ffe9a8}
 ruby rt{font-size:.5em;color:var(--sub);font-weight:400}
 body.nofuri ruby rt{visibility:hidden}
-.zh-line{display:none;color:var(--sub);font-size:13px;line-height:1.7;margin-top:2px}
+.zh-line{display:none;color:var(--sub);font-size:calc(13px * var(--ex-scale,1));line-height:1.7;margin-top:2px}
 body.showzh .zh-line{display:block}
 .tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)}
 .panel{display:none;margin-top:14px;padding:14px;background:#fbf9f6;border:1px solid var(--line);border-radius:10px;font-size:14px}
@@ -58,7 +59,7 @@ th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
 th{color:var(--sub);font-weight:500;font-size:12px}td:nth-child(2){color:var(--sub)}
 footer{color:var(--sub);font-size:12px;text-align:center;padding:24px 0}
 .hidden{display:none}
-@media(max-width:600px){.line{font-size:17px;line-height:2.55}.card{padding:14px}
+@media(max-width:600px){.line{font-size:calc(17px * var(--ex-scale,1));line-height:2.55}.card{padding:14px}
 .sp{min-width:0;font-size:11px;padding:2px 7px}h1{font-size:18px}}
 </style>
 </head>
@@ -78,6 +79,7 @@ footer{color:var(--sub);font-size:12px;text-align:center;padding:24px 0}
 <select id="jump"></select>
 <input type="search" id="q" placeholder="搜尋">
 <label class="rate">速度 <input type="range" id="rate" min="0.5" max="1.2" step="0.05" value="0.85"><span id="rateVal">0.85</span></label>
+<label class="size-pick">字體 <select id="exSize" title="例句字體大小"><option value="0.85">小</option><option value="1" selected>中</option><option value="1.2">大</option><option value="1.45">超大</option></select></label>
 <button class="btn" id="stopBtn">■ 停止</button>
 </div>
 
@@ -221,6 +223,15 @@ jump.addEventListener('change',e=>{
 const rate=document.getElementById('rate'),rateVal=document.getElementById('rateVal');
 rate.addEventListener('input',()=>rateVal.textContent=parseFloat(rate.value).toFixed(2));
 document.getElementById('stopBtn').addEventListener('click',stopAll);
+/* 例句字體大小（小／中／大／超大），與其他頁共用 localStorage 設定 */
+const exSize=document.getElementById('exSize');
+function applyExSize(v){ document.documentElement.style.setProperty('--ex-scale', v); }
+try{ const v=localStorage.getItem('han-ex-size'); if(v && [...exSize.options].some(o=>o.value===v)) exSize.value=v; }catch(e){}
+applyExSize(exSize.value);
+exSize.addEventListener('change',()=>{
+  applyExSize(exSize.value);
+  try{ localStorage.setItem('han-ex-size', exSize.value); }catch(e){}
+});
 
 function rebuildJump(q,lvl){
   const keep=jump.value;
