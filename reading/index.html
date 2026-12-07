@@ -56,6 +56,8 @@ input[type=search]{flex:1;min-width:120px}
 .s{cursor:pointer;border-radius:4px;transition:background .15s}
 .s:hover{background:var(--accent-soft)}
 .s.playing{background:#fde9c8;box-shadow:0 0 0 2px #fde9c8}
+.s.rp{background:#e3ecf7}
+.card.picking .s{outline:1px dashed #9db6d6;outline-offset:1px}
 ruby rt{font-size:.5em;color:var(--sub);font-weight:400;letter-spacing:0}
 body.nofuri ruby rt{visibility:hidden}
 body.nofuri ruby{ruby-position:over}
@@ -135,7 +137,43 @@ function startKeepAlive(){
 function stopKeepAlive(){ if(keepAlive){ clearInterval(keepAlive); keepAlive = null; } }
 
 function clearHL(){ document.querySelectorAll('.s.playing').forEach(e=>e.classList.remove('playing')); }
-function stopAll(){ current = null; speechSynthesis.cancel(); stopKeepAlive(); clearHL(); }
+function stopAll(){ current = null; speechSynthesis.cancel(); stopKeepAlive(); clearHL(); clearRepeat(); }
+/* 段落重複：按「段落重複」→ 點起點句 → 點終點句 → 反覆播放該範圍，直到再按一次或停止 */
+let rp = null;   // {card, start, end, loop}
+function rpLabel(card){
+  const btn = card.querySelector('.rpb'), on = rp && rp.card === card;
+  btn.classList.toggle('on', !!on);
+  btn.textContent = !on ? '🔁 段落重複' : rp.loop ? '■ 停止重複' : rp.start == null ? '點選起點句…' : '點選終點句…';
+}
+function clearRepeat(){
+  if(!rp) return;
+  const card = rp.card; rp = null;
+  card.classList.remove('picking');
+  card.querySelectorAll('.s.rp').forEach(e=>e.classList.remove('rp'));
+  rpLabel(card);
+}
+function toggleRepeat(card){
+  const was = rp && rp.card === card;
+  stopAll();
+  if(was) return;
+  rp = {card, start:null, end:null, loop:false};
+  card.classList.add('picking'); rpLabel(card);
+}
+function pickRepeat(card, el){
+  const els = [...card.querySelectorAll('.s')], k = els.indexOf(el);
+  if(rp.start == null){ rp.start = k; el.classList.add('rp'); rpLabel(card); return; }
+  const a = Math.min(rp.start, k), b = Math.max(rp.start, k);
+  const range = els.slice(a, b+1);
+  stopAll(); unlock(); startKeepAlive();
+  rp = {card, start:a, end:b, loop:true};
+  range.forEach(e=>e.classList.add('rp')); rpLabel(card);
+  const token = {}; current = token;
+  (function next(i){
+    if(current !== token){ stopKeepAlive(); return; }
+    if(i >= range.length){ setTimeout(()=>next(0), 700); return; }
+    speak(range[i].dataset.t, range[i], ()=>next(i+1));
+  })(0);
+}
 
 function speak(text, el, onend){
   const u = new SpeechSynthesisUtterance(text);
@@ -168,6 +206,10 @@ const list = document.getElementById('list');
 const jump = document.getElementById('jump');
 const JUMPS = [];
 
+/* 依程度排列，每個程度各自從 01 起編 */
+const LV_ORDER=['N5','N4','N3','N2','N1'], LV_COUNT={};
+DATA.sort((a,b)=>(LV_ORDER.indexOf(a.level)-LV_ORDER.indexOf(b.level))||(a.n-b.n));
+DATA.forEach(d=>{ d.ln=LV_COUNT[d.level]=(LV_COUNT[d.level]||0)+1; });
 DATA.forEach(d=>{
   const card = document.createElement('section');
   card.className = 'card';
@@ -175,7 +217,7 @@ DATA.forEach(d=>{
   card.dataset.search = (d.plain + d.jaPlain + d.zh + d.trans + d.vocab.map(v=>v.join('')).join('') + (d.gram ? d.gram.join('') : '')).toLowerCase();
   card.dataset.level = d.level;
   card.innerHTML =
-    '<h2><span class="no">' + String(d.n).padStart(2,'0') + '</span>' +
+    '<h2><span class="no">' + String(d.ln).padStart(2,'0') + '</span>' +
       '<span class="lvl ' + d.level + '">' + d.level + '</span>' + d.ja +
       ' <span class="zh-title">' + d.zh + '</span></h2>' +
     '<p class="meta">' + d.level + '・' + d.len + ' 字・' + d.sents.length + ' 句</p>' +
@@ -184,6 +226,7 @@ DATA.forEach(d=>{
       ).join('') + '</div>' +
     '<div class="tools">' +
       '<button class="btn play">▶ 全文朗讀</button>' +
+      '<button class="btn rpb">🔁 段落重複</button>' +
       (d.gram ? '<button class="btn tg">文法</button>' : '') +
       '<button class="btn tv">單字</button>' +
       '<button class="btn tt">中譯</button>' +
@@ -195,9 +238,12 @@ DATA.forEach(d=>{
     '<div class="panel pt"><div class="trans">' + d.trans + '</div></div>';
 
   card.querySelectorAll('.s').forEach(el=>{
-    el.addEventListener('click', ()=>playOne(el.dataset.t, el));
+    el.addEventListener('click', ()=>{
+      if(rp && rp.card === card && !rp.loop) pickRepeat(card, el); else playOne(el.dataset.t, el);
+    });
   });
   card.querySelector('.play').addEventListener('click', ()=>playAll(card));
+  card.querySelector('.rpb').addEventListener('click', ()=>toggleRepeat(card));
   if(d.gram) card.querySelector('.tg').addEventListener('click', e=>{
     card.querySelector('.pg').classList.toggle('show'); e.target.classList.toggle('on');
   });
@@ -213,7 +259,7 @@ DATA.forEach(d=>{
     id: 'p' + d.n,
     level: d.level,
     search: card.dataset.search,
-    text: String(d.n).padStart(2,'0') + '. ' + d.zh
+    text: d.level + '-' + String(d.ln).padStart(2,'0') + '. ' + d.zh
   });
 });
 
