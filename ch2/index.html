@@ -573,10 +573,13 @@ function collectWordMeanJaZh(container){
 function collectExamplesJaZh(container){
   const items = [];
   container.querySelectorAll('.card:not(.hidden)').forEach(card=>{
-    const zh = card.querySelector('.ex-zh')?.textContent;
-    const ja = card.querySelector('.say.ex')?.dataset.text;
-    if(ja) items.push({text:ja, lang:'ja-JP', el:card});
-    if(zh) items.push({text:zh, lang:'zh-TW', el:card});
+    /* 一張卡可能有多組例句（形容詞卡的反義例句 .ex-ant），逐組收集；先日文再中文 */
+    card.querySelectorAll('div.ex').forEach(ex=>{
+      const zh = ex.querySelector('.ex-zh')?.textContent;
+      const ja = ex.querySelector('.say.ex')?.dataset.text;
+      if(ja) items.push({text:ja, lang:'ja-JP', el:card});
+      if(zh) items.push({text:zh, lang:'zh-TW', el:card});
+    });
   });
   return items;
 }
