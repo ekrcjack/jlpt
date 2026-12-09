@@ -37,7 +37,7 @@ input[type=search]{flex:1;min-width:110px}
 .lvl.N3{color:var(--n3);background:var(--n3bg)}
 .lvl.N2{color:var(--n2);background:var(--n2bg)}
 .lvl.N1{color:var(--n1);background:var(--n1bg)}
-.meta{color:var(--sub);font-size:12px;margin:2px 0 16px}
+.meta{color:var(--sub);font-size:12px;margin:2px 0 12px}
 .turn{display:flex;gap:10px;margin-bottom:10px;align-items:flex-start}
 .sp{flex:0 0 auto;min-width:74px;font-size:12px;color:#fff;background:var(--accent);padding:3px 9px;border-radius:999px;
 margin-top:9px;text-align:center;line-height:1.5}
@@ -59,8 +59,9 @@ margin-top:9px;text-align:center;line-height:1.5}
 ruby rt{font-size:.5em;color:var(--sub);font-weight:400}
 body.nofuri ruby rt{visibility:hidden}
 .zh-line{display:none;color:var(--sub);font-size:calc(13px * var(--ex-scale,1));line-height:1.7;margin-top:2px}
-body.showzh .zh-line{display:block}
-.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)}
+.card.zh .zh-line{display:block}
+.tools{display:flex;gap:8px;flex-wrap:wrap;padding-bottom:12px;border-bottom:1px dashed var(--line)}
+.card>.dlg{margin-top:16px}
 .panel{display:none;margin-top:14px;padding:14px;background:#fbf9f6;border:1px solid var(--line);border-radius:10px;font-size:14px}
 .panel.show{display:block}
 .panel h3{margin:0 0 8px;font-size:13px;color:var(--sub);font-weight:500}
@@ -308,18 +309,19 @@ DATA.forEach(d=>{
   card.innerHTML=
     '<h2><span class="no">'+String(d.ln).padStart(2,'0')+'</span><span class="lvl '+d.level+'">'+d.level+'</span>'+d.ja+' <span class="zh-title">'+d.zh+'</span></h2>'+
     '<p class="meta">'+d.len+' 字・'+d.turns.length+' 句對話・登場人物：'+d.speakers.join('／')+'</p>'+
-    '<div class="dlg">'+turns+'</div>'+
     '<div class="tools">'+
       '<button class="btn play">▶ 全文朗讀</button>'+
       '<button class="btn rpb">🔁 段落重複</button>'+
       '<button class="btn mkclr" hidden>清除重點</button>'+
+      '<button class="btn tz">中譯</button>'+
       '<button class="btn tg">文法</button>'+
       '<button class="btn tv">單字</button>'+
     '</div>'+
     '<div class="panel pg"><h3>重點文法</h3><ul>'+d.gram.map(g=>'<li>'+g+'</li>').join('')+'</ul></div>'+
     '<div class="panel pv"><h3>重點單字</h3><table><thead><tr><th>單字</th><th>讀音</th><th>中文</th></tr></thead><tbody>'+
       d.vocab.map(v=>'<tr><td>'+v[0]+'</td><td>'+v[1]+'</td><td>'+v[2]+'</td></tr>').join('')+
-    '</tbody></table></div>';
+    '</tbody></table></div>'+
+    '<div class="dlg">'+turns+'</div>';
 
   card.querySelectorAll('.s').forEach(el=>el.addEventListener('click',()=>{
     if(rp&&rp.card===card&&!rp.loop) pickRepeat(card,el); else playOne(el);
@@ -327,6 +329,7 @@ DATA.forEach(d=>{
   card.querySelector('.rpb').addEventListener('click',()=>toggleRepeat(card));
   bindMarks(card);
   card.querySelector('.play').addEventListener('click',()=>playAll(card));
+  card.querySelector('.tz').addEventListener('click',e=>{card.classList.toggle('zh');e.target.classList.toggle('on',card.classList.contains('zh'));});
   card.querySelector('.tg').addEventListener('click',e=>{card.querySelector('.pg').classList.toggle('show');e.target.classList.toggle('on');});
   card.querySelector('.tv').addEventListener('click',e=>{card.querySelector('.pv').classList.toggle('show');e.target.classList.toggle('on');});
   list.appendChild(card);
@@ -345,8 +348,9 @@ furiBtn.addEventListener('click',()=>{
 });
 const zhBtn=document.getElementById('zhBtn');
 zhBtn.addEventListener('click',()=>{
-  document.body.classList.toggle('showzh');
-  zhBtn.classList.toggle('on',document.body.classList.contains('showzh'));
+  const on=!zhBtn.classList.contains('on');
+  zhBtn.classList.toggle('on',on);
+  document.querySelectorAll('.card').forEach(c=>{c.classList.toggle('zh',on);c.querySelector('.tz').classList.toggle('on',on);});
 });
 function bulk(btn,sel,tsel){
   btn.addEventListener('click',()=>{
