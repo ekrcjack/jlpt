@@ -31,6 +31,18 @@ body{
 }
 .sidebar::-webkit-scrollbar{height:0;}
 .side-title{display:none;}
+/* 單元下拉選單（取代左右滑動的 1–23 標籤） */
+.unit-sel{
+  width:100%;max-width:560px;font:inherit;font-size:15px;font-weight:600;
+  padding:9px 36px 9px 12px;border-radius:10px;cursor:pointer;
+  border:1px solid var(--line);background:var(--panel);color:var(--text);
+  -webkit-appearance:none;appearance:none;
+  background-image:linear-gradient(45deg,transparent 50%,var(--accent) 50%),linear-gradient(135deg,var(--accent) 50%,transparent 50%);
+  background-position:calc(100% - 18px) 55%,calc(100% - 13px) 55%;
+  background-size:5px 5px,5px 5px;background-repeat:no-repeat;
+}
+.unit-sel:focus{outline:none;border-color:var(--accent);}
+.unit-sel option{background:var(--panel);color:var(--text);}
 .unit-btn{
   flex:0 0 auto;display:flex;align-items:center;gap:7px;white-space:nowrap;
   padding:7px 14px;border-radius:999px;cursor:pointer;
@@ -315,19 +327,19 @@ function playScene(lines, btns, i){
 
 function renderSidebar(){
   const sb=document.getElementById('sidebar');
+  const sel=document.createElement('select');
+  sel.className='unit-sel'; sel.id='unitSel'; sel.setAttribute('aria-label','選擇單元');
   Object.keys(DATA).forEach(k=>{
-    const u=DATA[k];
-    const b=document.createElement('button');
-    b.className='unit-btn';
-    b.innerHTML='<span class="unit-num">'+k+'</span><span class="unit-label">'+u.title+'</span>';
-    b.onclick=()=>selectUnit(k,b);
-    sb.appendChild(b);
+    const o=document.createElement('option');
+    o.value=k; o.textContent='單元 '+k+'　'+DATA[k].title;
+    sel.appendChild(o);
   });
+  sel.onchange=()=>selectUnit(sel.value);
+  sb.appendChild(sel);
 }
 
-function selectUnit(k,btn){
-  document.querySelectorAll('.unit-btn').forEach(x=>x.classList.remove('active'));
-  btn.classList.add('active');
+function selectUnit(k){
+  document.getElementById('unitSel').value=k;
   stopAll();
   const u=DATA[k];
   const m=document.getElementById('main');
@@ -391,7 +403,7 @@ exSize.addEventListener('change',()=>{
 });
 
 renderSidebar();
-selectUnit('1',document.querySelector('.unit-btn'));
+selectUnit(Object.keys(DATA)[0]);
 
 /* 回到最上面（#main 才是捲動容器） */
 const mainEl=document.getElementById('main');
